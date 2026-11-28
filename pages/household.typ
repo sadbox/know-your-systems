@@ -21,9 +21,9 @@
   [Drinking water], unit[gallons], unit[gallons], pageno(pg("water")),
   [Food], unit[meals], unit[days], pageno(pg("food")),
   [Generator fuel], unit[gallons], unit[gallons], pageno(pg("gen3")),
-  [Heating fuel or wood], fixed[14 days], unit[days], pageno(pg("heat")),
-  [Medicines], fixed[14 days], unit[days], pageno(pg("people")),
-  [Feed and water for animals], fixed[14 days], unit[days], pageno(pg("animals")),
+  [Heating fuel or wood], [14 days], unit[days], pageno(pg("heat")),
+  [Medicines], [14 days], unit[days], pageno(pg("people")),
+  [Feed and water for animals], [14 days], unit[days], pageno(pg("animals")),
 )
 
 == What’s inside

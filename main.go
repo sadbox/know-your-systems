@@ -24,8 +24,8 @@
 //	                                              portrait letter page; no folding, no stapling
 //	out/know-your-systems-supply-list-letter.pdf  the supply list worded for pencil on plain paper
 //
-// In the files the team prints from (cover, interior, supply list) black and grey are black toner
-// alone; the colours are screen colours, which the printer mixes. The build reports how much of
+// In the files the team prints from (cover, interior, supply list) black is black toner alone;
+// the colours are screen colours, which the printer mixes. The build reports how much of
 // each toner every side takes. The files people read on a screen or print at home (the proof and
 // the two home-print editions) are screen colour throughout, which looks the same in every viewer.
 //
@@ -84,7 +84,7 @@ type builder struct {
 type pageSet struct {
 	set    string // cover, interior or supply
 	home   bool   // worded for the home-print edition: loose letter pages, pencil
-	black  string // toner: black and grey as black toner alone, for the files the team prints from; screen: screen colour throughout
+	black  string // toner: black as black toner alone, for the files the team prints from; screen: screen colour throughout
 	layout string // pages: one page each; sheets: imposed on the printer's letter sheets
 }
 

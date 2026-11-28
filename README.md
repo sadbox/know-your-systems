@@ -62,12 +62,16 @@ the standard library.
 
 ### Colour
 
-In the three files the team prints from (cover, interior, supply list), text, greys and rules are
-written as amounts of black toner and nothing else, so they print solid and take no colour toner. The
-cover is black toner alone. The green, orange and blue headings, the tinted boxes and the woodchuck are
-screen colours, as in every other file, and the printer mixes its own toners for them. The files people
-read on a screen or print at home (the proof and the two home-print editions) are screen colour
-throughout, which every viewer shows the same way.
+In the three files the team prints from (cover, interior, supply list), text and rules are written as
+black toner and nothing else, so they print solid and take no colour toner. The cover is black toner
+alone. Nothing is grey: a printer makes grey by breaking black into dots, which roughens small type and
+thin lines. So all type is the one black, set apart by size and italics, and a line that should read as
+light is a thin solid one (`lines` in `typst/kit.typ`, in whole dots of a 600 dpi printer).
+
+The green, orange and blue headings, the tinted boxes and the woodchuck are screen colours, as in every
+other file, and the printer mixes its own toners for them. The files people read on a screen or print
+at home (the proof and the two home-print editions) are screen colour throughout, which every viewer
+shows the same way.
 
 That split comes from test prints on the team's laser printer over AirPrint (November 2026). With the
 colours written as fixed toner amounts too, they came out dark and the orange brown: the amounts were a
@@ -78,7 +82,7 @@ the screen files' dark grey, so it stayed.
 The palette is one table at the top of `typst/kit.typ`.
 
 Typst writes a CMYK colour as toner amounts and nothing else, but tags a grey or a PNG as screen
-colour, which a printer may build from all four toners. So in the print files every black and grey is a
+colour, which a printer may build from all four toners. So in the print files black is a
 CMYK colour, and the cover's drawing is the black-only copy `art/prep_art.py` makes
 (`assets/groundhog-cover-cmyk.jpg`). For the same reason the cover and interior are imposed by Typst
 straight from the page files, not stitched from page PDFs: Typst wraps a placed PDF page in screen colour.
@@ -254,7 +258,7 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
   `#fill-heading[Every]` is a heading the household finishes itself.
 - `#form-table(columns: …, header: …, …)` is a table with write-in cells; `blank-rows: 4` adds empty rows.
 - `#cols[…][…]` sets two columns (`=== ` lines head them; `- ` lines are tick boxes). `#steps(6)` is
-  numbered lines to write on. `#note[…]` is a line of smaller grey text. `#contact[Name][Number][…]` is an
+  numbered lines to write on. `#note[…]` is a line of smaller text. `#contact[Name][Number][…]` is an
   entry on the Who to call page.
 - `#kit[…]` and `#home-only[…]` are words for the printed kit or the home-print edition only.
 - Spare room on a page is shared out between its parts automatically. To send it all to one place

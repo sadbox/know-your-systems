@@ -10,34 +10,36 @@
 // its own toners for a colour better than amounts fixed here can (fixed amounts printed dark, and
 // the orange brown, on the team's printer, November 2026).
 //
-// Black and grey are written one of two ways (--input black=toner|screen):
-//   toner   for the files the team prints from: amounts of black toner and nothing else, so type
-//           and rules print solid and take no colour toner.
+// Nothing is grey. A printer makes grey by breaking black into dots, which roughens small type and
+// thin lines. So type is all one ink, set apart by size and italics, and a light line is a thin
+// one (lines, below).
+//
+// Black is written one of two ways (--input black=toner|screen):
+//   toner   for the files the team prints from: black toner and nothing else, so type and rules
+//           print solid and take no colour toner.
 //   screen  for the files people read on a screen or print at home (the proof and the home-print
 //           editions): screen colour throughout, which looks the same in every viewer.
 // On the cover everything is black and panels are outlines.
 //
 // Typst writes a CMYK colour as toner amounts and nothing else. A grey (luma) or a PNG it tags as
-// screen colour, which a printer may build from all four toners. So as toner every black and grey
-// here is a CMYK colour, and the cover's drawing comes from the black-only file art/prep_art.py
-// makes (picture(), below).
-#let K(p) = if toner-black { cmyk(0%, 0%, 0%, p) } else { luma(100% - p) }
-#let black = K(100%)
+// screen colour, which a printer may build from all four toners. So as toner, black here is a
+// CMYK colour, and the cover's drawing comes from the black-only file art/prep_art.py makes
+// (picture(), below).
+#let black = if toner-black { cmyk(0%, 0%, 0%, 100%) } else { luma(0%) }
 #let paper = if toner-black { cmyk(0%, 0%, 0%, 0%) } else { white }   // no toner at all
-// The colours that are not grey: screen colours in every file.
+// The colours: screen colours in every file.
 #let accents = (green: rgb("#1f5a3c"), green2: rgb("#4a8457"), orange: rgb("#bf4d16"), blue: rgb("#1f4f7a"),
   gtint: rgb("#e8f1e6"), otint: rgb("#fdeee2"), btint: rgb("#e6eef6"), sand: rgb("#f6f1e4"))
 #let c = if cover {
-  (ink: black, line: black, green: black, green2: black, orange: black, blue: black,
-   gtint: none, otint: none, btint: none, sand: none,
-   grey: black, soft: black, rule: black, faint: black, paper: paper)
-} else if toner-black {
-  accents + (ink: K(100%), line: K(77%),
-   grey: K(67%), soft: K(83%), rule: K(40%), faint: K(21%), paper: paper)
+  (ink: black, green: black, green2: black, orange: black, blue: black,
+   gtint: none, otint: none, btint: none, sand: none, paper: paper)
 } else {
-  accents + (ink: rgb("#1b1b1b"), line: rgb("#3a3a3a"),
-   grey: rgb("#555"), soft: rgb("#2c2c2c"), rule: rgb("#9a9a9a"), faint: rgb("#c9c9c9"), paper: paper)
+  accents + (ink: if toner-black { black } else { rgb("#1b1b1b") }, paper: paper)
 }
+// Lines, all solid: one to write on, and a rule that only divides. Each is a whole number of a
+// 600 dpi printer's dots (.12 pt), so every one prints at the same width. The cover's stock is
+// rough and tinted, and keeps heavier ones.
+#let lines = if cover { (write: .6pt + c.ink, rule: .5pt + c.ink) } else { (write: .48pt + c.ink, rule: .24pt + c.ink) }
 // The artwork assets/<name>, a see-through PNG. The cover's drawing in the files the team prints
 // from is the one exception: black toner amounts, which a PNG cannot say.
 #let picture(name, ..args) = image("/assets/" + name + if cover and toner-black { "-cmyk.jpg" } else { ".png" }, ..args)
@@ -122,7 +124,7 @@
   grid(columns: (auto, 1fr) + if aside != none { (auto,) }, column-gutter: .08in, align: horizon,
     bc(size, tracking: .045em, fill: colour, title),
     line(length: 100%, stroke: .75pt + rule),
-    ..if aside != none { (tx(.92em, lh: 1.1, style: "italic", fill: c.soft, aside),) })
+    ..if aside != none { (tx(.92em, lh: 1.1, style: "italic", aside),) })
 }
 #let h3(title) = bc(1.08em, tracking: .05em, fill: c.green, title)
 // The page's title: its number (page.typ counts them), the title, and a line under it.
@@ -134,13 +136,13 @@
     {
       bc(21pt, weight: 800, tracking: .012em, fill: c.green, lh: 1, heading)
       v(.045in, weak: true)
-      tx(.98em, lh: 1.2, style: "italic", fill: c.soft, sub)
+      tx(.98em, lh: 1.2, style: "italic", sub)
     })
 }))
 
 // ---------- things a page file writes ----------
 // A line to write on. #blank stretches to fill the row; the others are fixed widths.
-#let rule-box(w) = box(width: w, height: 0pt, baseline: .9pt, stroke: (bottom: .6pt + c.line))
+#let rule-box(w) = box(width: w, height: 0pt, baseline: .9pt, stroke: (bottom: lines.write))
 #let blank = rule-box(.22in) + rule-box(1fr)
 #let blank-tiny = rule-box(.34in)
 #let blank-short = rule-box(.52in)
@@ -150,9 +152,9 @@
 #let grow = v(1000fr) + place([#metadata(none)<grows>])   // (nearly) all of the page's spare room goes here
 #let kit(body) = if home { [] } else { body }         // words for the printed kit only
 #let home-only(body) = if home { body } else { [] }   // words for the home-print edition only
-#let note(body) = part(below: .025in, tx(.93em, lh: 1.25, fill: c.soft, body))
+#let note(body) = part(below: .025in, tx(.93em, lh: 1.25, body))
 #let para(body) = part(above: .02in, below: .02in, body)
-#let source(body) = tx(.88em, style: "italic", fill: c.grey, body)
+#let source(body) = tx(.88em, style: "italic", body)
 // A tick box and the words that go with it: #cb[yes]. They stay together when a row wraps.
 #let cb(body) = h(.07in, weak: true) + box({ box(baseline: 1.1pt, square(9.2pt)); if body != [] { h(2.6pt); body } }) + h(.07in, weak: true)
 
@@ -173,7 +175,7 @@
 // Numbered lines to write steps on.
 #let steps(n) = range(n).map(i => row[#box(width: .1in, bc(1em, fill: c.green, lh: 1, str(i + 1))) #blank]).join()
 // A heading the household finishes itself: "Every ____".
-#let fill-heading(body) = v(.1in, weak: true) + blk(width: 100%, grid(columns: (auto, 1fr), column-gutter: .06in, align: bottom, h3(body), pad(bottom: 1.5pt, line(length: 100%, stroke: .6pt + c.line))))
+#let fill-heading(body) = v(.1in, weak: true) + blk(width: 100%, grid(columns: (auto, 1fr), column-gutter: .06in, align: bottom, h3(body), pad(bottom: 1.5pt, line(length: 100%, stroke: lines.write))))
 
 // ---------- boxes ----------
 // On the supply sheets the boxes are set larger.
@@ -197,8 +199,7 @@
 #let answer(body) = underline(stroke: 1.3pt + c.orange, offset: 2.5pt, evade: false, body)
 
 // ---------- tables with write-in cells ----------
-#let unit(body) = align(right + bottom, text(size: .86em, fill: c.grey, body) + h(3pt))     // a small label at the right of a cell
-#let fixed(body) = text(fill: c.grey, body)                                                   // a figure printed in the cell
+#let unit(body) = align(right + bottom, text(size: .86em, body) + h(3pt))     // a small label at the right of a cell
 #let pageno(n) = box(inset: (bottom: 1.5pt), bc(1.1em, weight: 800, fill: c.green, lh: 1, str(n)))
 #let centred(body) = box(width: 100%, align(center, body))
 #let form-table(columns: (), header: (), blank-rows: 0, total: false, ..cells) = {
@@ -212,8 +213,8 @@
     inset: (x, y) => if y == 0 { (top: .03in, bottom: .02in, left: if x == 0 { 0pt } else { .03in }) }
                      else { (bottom: if x == 0 { 1.6pt } else { 1pt }, left: if x == 0 { 0pt } else { .02in }, right: .02in) },
     stroke: (x, y) => (
-      bottom: if total and y == rows { 1pt + c.green } else { .5pt + K(53%) },
-      left: if x > 0 and y > 0 { .5pt + c.rule }),
+      bottom: if total and y == rows { 1pt + c.green } else { lines.rule },
+      left: if x > 0 and y > 0 { lines.rule }),
     ..header.map(h => bc(.94em, tracking: .05em, fill: c.green, h)),
     ..cells.enumerate().map(((i, x)) => {
       let x = if total and calc.quo(i, n) == rows - 1 { strong(x) } else { x }
@@ -247,7 +248,7 @@
 })
 
 // Who to call: a name, a number, and what it is for.
-#let contact(name, phone, body) = part(blk(width: 100%, inset: (top: .04in, bottom: .045in), stroke: (bottom: .5pt + c.rule), {
+#let contact(name, phone, body) = part(blk(width: 100%, inset: (top: .04in, bottom: .045in), stroke: (bottom: lines.rule), {
   grid(columns: (1fr, auto), column-gutter: .1in, align: bottom,
     bc(1.16em, tracking: .04em, fill: c.green, name), bc(1.24em, weight: 800, tracking: .02em, up: false, phone))
   v(.03in + .26em, weak: true)
@@ -332,20 +333,20 @@
     if back { grid(columns: (auto, 1fr), column-gutter: .16in, align: bottom, chuck, words) }
     else { grid(columns: (1fr, auto), column-gutter: .1in, align: bottom, pad(left: .44in, words), chuck) })
 }
-#let supply-note(body) = part(above: .07in, below: .02in, tx(10.2pt, lh: 1.2, style: "italic", fill: c.soft, body))
+#let supply-note(body) = part(above: .07in, below: .02in, tx(10.2pt, lh: 1.2, style: "italic", body))
 #let supply-how = supply-note(words(if home { shared.supply-list.home } else { shared.supply-list.kit }))
 #let supply-own = supply-note(words(shared.supply-list.own))
 #let supply-row(item) = grid(columns: (sup.tick, 1fr, sup.dcol), align: horizon,
   square(sup.tbox, weight: 1.1pt, radius: 2pt),
-  blk(width: 100%, inset: (y: .03in + .07em), stroke: (bottom: .4pt + c.faint), {
+  blk(width: 100%, inset: (y: .03in + .07em), stroke: (bottom: lines.rule), {
     set par(leading: .14em)
-    show emph: it => text(size: 9.2pt, fill: K(73%), style: "italic", it.body)   // how long it keeps
+    show emph: it => text(size: 9.2pt, style: "italic", it.body)   // how long it keeps
     item
   }),
-  align(right, pad(y: sup.dgap / 2, box(width: sup.dw, height: sup.dbox, stroke: .8pt + K(53%), radius: 2pt, fill: paper))))
+  align(right, pad(y: sup.dgap / 2, box(width: sup.dw, height: sup.dbox, stroke: lines.write, radius: 2pt, fill: paper))))
 #let supply-head(heading) = pad(top: .06in, grid(columns: (sup.tick, 1fr, sup.dcol - sup.dw, sup.dw), align: bottom,
   [], blk(width: 100%, inset: (bottom: .015in + 2pt), stroke: (bottom: .75pt + c.green2), bc(11.6pt, tracking: .05em, fill: c.green, heading)),
-  [], align(center, pad(bottom: .015in + 2pt, bc(8.6pt, tracking: .07em, fill: c.grey, [Date])))))
+  [], align(center, pad(bottom: .015in + 2pt, bc(8.6pt, tracking: .07em, [Date])))))
 // One section of the supply list: a block from shared/supply-list.typ (supply-list.food), then
 // some blank rows. With none: a headed run of blank rows.
 #let supply-section(section, blank: 0) = {
@@ -365,8 +366,8 @@
   part(grid(columns: (1fr, 1fr), column-gutter: .32in, column(first), column(second)))
 }
 // The line at the foot of a sheet, whatever room is left above it.
-#let sheet-foot(start, web, end) = v(1fr) + part(above: .1in, blk(width: 100%, stroke: (top: .5pt + c.rule), inset: (top: .06in),
+#let sheet-foot(start, web, end) = v(1fr) + part(above: .1in, blk(width: 100%, stroke: (top: lines.rule), inset: (top: .06in),
   grid(columns: (auto, 1fr, auto), align: (left + horizon, center + horizon, right + horizon),
-    bc(7.6pt, weight: 600, tracking: .13em, fill: c.grey, lh: 1, start),
-    bc(8.2pt, weight: 600, tracking: .04em, fill: c.grey, up: false, lh: 1, web),
-    bc(7.6pt, weight: 600, tracking: .13em, fill: c.grey, lh: 1, end))))
+    bc(7.6pt, weight: 600, tracking: .13em, lh: 1, start),
+    bc(8.2pt, weight: 600, tracking: .04em, up: false, lh: 1, web),
+    bc(7.6pt, weight: 600, tracking: .13em, lh: 1, end))))

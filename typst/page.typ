@@ -11,8 +11,8 @@
 // The body type size: 11 pt in the booklet, 10 pt on the outside of the cover, 11.3 pt on the sheets.
 #let body-size(p) = if p.kind == "sheet" { 11.3pt } else if p.id in ("front-cover", "back-cover") { 10pt } else { 11pt }
 
-#let footer(p) = block(width: 100%, inset: (top: .06in), stroke: (top: .5pt + c.rule), {
-  let label = bc(.72em, weight: 600, tracking: .13em, fill: c.grey, lh: 1)[Emergency preparedness workbook]
+#let footer(p) = block(width: 100%, inset: (top: .06in), stroke: (top: lines.rule), {
+  let label = bc(.72em, weight: 600, tracking: .13em, lh: 1)[Emergency preparedness workbook]
   let pn = bc(10.5pt, weight: 800, fill: c.green, lh: 1, str(p.num))
   if p.left { grid(columns: (auto, 1fr), align: (left + horizon, right + horizon), pn, label) }
   else { grid(columns: (1fr, auto), align: (left + horizon, right + horizon), label, pn) }
