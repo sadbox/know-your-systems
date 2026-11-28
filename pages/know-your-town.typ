@@ -25,7 +25,7 @@
 == Around town
 #row[Where can we get sand for the driveway? #blank]
 #row[Is there a neighbor-help or check-in program? #blank]
-#row[Our neighborhood or zone contact, if the town has them #blank]
+#row[Our neighborhood or zone contact #blank]
 #row[Roads near us that flood or wash out first #blank]
 #row[Nearest hospital #blank phone #blank-long]
 #row[Nearest place to warm up or charge a phone #blank]
