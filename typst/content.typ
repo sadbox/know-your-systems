@@ -4,7 +4,7 @@
 #let home = sys.inputs.at("for", default: "kit") == "home"        // the home-print edition: loose letter pages, pencil
 #let page-set = sys.inputs.at("set", default: "interior")           // which pages: cover, interior or supply
 #let cover = page-set == "cover"                                    // cover pages: one ink
-#let colour-model = sys.inputs.at("colour", default: "cmyk")        // cmyk for the print files, rgb for screen and home printing
+#let toner-black = sys.inputs.at("black", default: "toner") == "toner"  // black and grey as black toner amounts (the print files), or as screen colour
 #let layout-name = sys.inputs.at("layout", default: "pages")        // pages: one to a page; sheets: as the printer's sheets
 #let edition = sys.inputs.at("edition", default: "DRAFT")
 #let cc-by-sa = sys.inputs.at("cc-by-sa", default: "false") == "true"

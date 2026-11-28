@@ -56,28 +56,32 @@ the standard library.
 | File | What it is |
 |---|---|
 | `out/know-your-systems-cover.pdf` | Cover. One letter sheet, two sides: outside (back, front) and inside (Know your town, Home map). Black toner only: the build measures it and fails if any side takes colour. |
-| `out/know-your-systems-interior.pdf` | Inside pages laid out as printer spreads. Six letter sheets, twelve sides. Full color, CMYK. |
-| `out/know-your-systems-supply-list.pdf` | The laminated two-week supply list: two sheets, four sides, CMYK. Sheet 1: food, water and fuel, then the Medical and Household lists. Sheet 2: Hardware list, then the outage bucket, safety notes and "Anything else". A date box for each item, and blank rows at the end of every section. |
+| `out/know-your-systems-interior.pdf` | Inside pages laid out as printer spreads. Six letter sheets, twelve sides. Full color. |
+| `out/know-your-systems-supply-list.pdf` | The laminated two-week supply list: two sheets, four sides. Sheet 1: food, water and fuel, then the Medical and Household lists. Sheet 2: Hardware list, then the outage bucket, safety notes and "Anything else". A date box for each item, and blank rows at the end of every section. |
 | `out/know-your-systems-proof.pdf` | Every booklet page in reading order at 5.5 x 8.5 in, for review on screen, in screen colours (RGB). Cover pages are tinted light orange here to suggest the stock; the cover PDF itself has no tint. |
 
 ### Colour
 
-The three files the team prints from (cover, interior, supply list) are written in CMYK, so the file
-says which toners a page takes: text, greys and rules are black toner alone, and only the green, orange
-and blue headings, the tinted boxes and the woodchuck use colour. The cover is black toner and nothing
-else. The files people read on a screen or print at home (the proof and the two home-print editions) are
-RGB, which every viewer shows the same way and desk printers expect.
+In the three files the team prints from (cover, interior, supply list), text, greys and rules are
+written as amounts of black toner and nothing else, so they print solid and take no colour toner. The
+cover is black toner alone. The green, orange and blue headings, the tinted boxes and the woodchuck are
+screen colours, as in every other file, and the printer mixes its own toners for them. The files people
+read on a screen or print at home (the proof and the two home-print editions) are screen colour
+throughout, which every viewer shows the same way.
 
-The palette is one table at the top of `typst/kit.typ`, written both ways. The CMYK values are a plain
-conversion of the screen colours with as much black as possible, chosen to keep thin rules crisp. They
-have not been matched to a printer: **print a test sheet before a run**, and tune the CMYK column there.
+That split comes from test prints on the team's laser printer over AirPrint (November 2026). With the
+colours written as fixed toner amounts too, they came out dark and the orange brown: the amounts were a
+formula's, not that printer's, and the print path gives no say in how the printer converts them. Left as
+screen colours, the printer converts them as it is built to. Black written as toner printed blacker than
+the screen files' dark grey, so it stayed.
+
+The palette is one table at the top of `typst/kit.typ`.
 
 Typst writes a CMYK colour as toner amounts and nothing else, but tags a grey or a PNG as screen
-colour, which a printer may build from all four toners. So the print files use CMYK colours only, and
-their artwork is the CMYK copies `art/prep_art.py` makes (`assets/*-cmyk.jpg`: the cover drawing in black
-toner, the woodchuck in the kit's green; change the green in both places). For the same reason the
-cover and interior are imposed by Typst straight from the page files, not stitched from page PDFs: Typst
-wraps a placed PDF page in screen colour.
+colour, which a printer may build from all four toners. So in the print files every black and grey is a
+CMYK colour, and the cover's drawing is the black-only copy `art/prep_art.py` makes
+(`assets/groundhog-cover-cmyk.jpg`). For the same reason the cover and interior are imposed by Typst
+straight from the page files, not stitched from page PDFs: Typst wraps a placed PDF page in screen colour.
 
 ## Checks
 
@@ -92,8 +96,10 @@ wraps a placed PDF page in screen colour.
   colour, so the check rides on the screen-colour run of every page (the same words as the print).
 - **Toner:** every build prints how much of each toner (C, M, Y, K) every printed side takes, as a
   percentage of the sheet, and what one copy comes to in "pages at 5% coverage", the unit a cartridge's
-  yield is rated in. It fails if the cover takes any colour. These are the file's numbers (Ghostscript's
-  `ink_cov`): good for comparing editions and estimating cost, not a promise of what one printer lays down.
+  yield is rated in. It fails if the cover takes any colour. Black is the file's own amount. C, M and Y
+  are an estimate: the colours are screen colours, which Ghostscript (`ink_cov`) turns into toner with a
+  general-purpose profile and every printer turns its own way. Good for comparing editions and
+  estimating cost, not a promise of what one printer lays down.
 - **What a change does to the pages:** on every pull request, ci.yaml's `visual-diff` job builds the base
   branch and the PR, compares every PDF page by page, and lists the changed pages in the job summary,
   with pictures (old, new, changes in red) in the run's `page-diff` artifact. Locally:
@@ -157,10 +163,6 @@ The print kit page (`site-kit` in `templates/site.html`) is the full how-to; kee
    so the trim cuts nothing printed.
 
 All content sits at least 0.3 in from the sheet edges, so an ordinary office printer will not clip it.
-
-The interior and the supply list are CMYK (see Colour, above), so on a screen their colours can look
-dull or a little off. Judge colour from a printed sheet; read and check pages on screen in the proof.
-The print kit page says the same.
 
 ## The laminated supply list
 
@@ -296,8 +298,8 @@ its spare room to one place with `#grow`, so it has no shares to check.)
     templates/         the website's pages and stylesheet
     assets/fonts/      Atkinson Hyperlegible (text) and Barlow Condensed (headings), both SIL Open Font License:
                        one set of .ttf files (the Latin subsets), for the print and the website alike
-    assets/*.png       cover illustration, for the screen
-    assets/*-cmyk.jpg  the same, as toner amounts, for the files the team prints from
+    assets/*.png       the illustrations
+    assets/groundhog-cover-cmyk.jpg  the cover drawing as black toner alone, for the cover the team prints from
     art/               the source illustration and prep_art.py, which makes the pictures in assets/
     Dockerfile         the one image everything is built with; ./kys runs it, ./image-tag names it
 

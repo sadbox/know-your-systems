@@ -24,9 +24,10 @@
 //	                                              portrait letter page; no folding, no stapling
 //	out/know-your-systems-supply-list-letter.pdf  the supply list worded for pencil on plain paper
 //
-// The files the team prints from (cover, interior, supply list) are CMYK, and the build reports
-// how much of each toner every side takes. The files people read on a screen or print at home
-// (the proof and the two home-print editions) are RGB, which looks the same in every viewer.
+// In the files the team prints from (cover, interior, supply list) black and grey are black toner
+// alone; the colours are screen colours, which the printer mixes. The build reports how much of
+// each toner every side takes. The files people read on a screen or print at home (the proof and
+// the two home-print editions) are screen colour throughout, which looks the same in every viewer.
 //
 // Only the Go standard library is used. Typst and Ghostscript must be installed; ./kys runs this
 // in the container that has them.
@@ -83,7 +84,7 @@ type builder struct {
 type pageSet struct {
 	set    string // cover, interior or supply
 	home   bool   // worded for the home-print edition: loose letter pages, pencil
-	colour string // cmyk for the files the team prints from, rgb for screen and home printing
+	black  string // toner: black and grey as black toner alone, for the files the team prints from; screen: screen colour throughout
 	layout string // pages: one page each; sheets: imposed on the printer's letter sheets
 }
 
@@ -249,8 +250,9 @@ func (b *builder) build() (map[string]int, error) {
 		return nil, fmt.Errorf("interior has %d pages; a folded booklet needs a multiple of 4 (pages/order.txt)", interior)
 	}
 
-	// The files the team prints from: CMYK, imposed by Typst straight from the page files. The
-	// supply list needs no imposing. Then the pages one by one in screen colour, for stitching.
+	// The files the team prints from: black as toner amounts, imposed by Typst straight from the
+	// page files (a placed PDF page would come out in screen colour). The supply list needs no
+	// imposing. Then the pages one by one in screen colour, for stitching.
 	//
 	// strict: Typst is told to write PDF/A, which makes it refuse any character the fonts cannot
 	// draw (naming the file, the line and the character) where it would otherwise print an empty
@@ -261,16 +263,16 @@ func (b *builder) build() (map[string]int, error) {
 		file   string
 		strict bool
 	}{
-		{pageSet{set: "interior", colour: "cmyk", layout: "sheets"}, out("interior"), false},
-		{pageSet{set: "cover", colour: "cmyk", layout: "sheets"}, out("cover"), false},
-		{pageSet{set: "supply", colour: "cmyk", layout: "pages"}, out("supply-list"), false},
-		{pageSet{set: "supply", home: true, colour: "rgb", layout: "pages"}, out("supply-list-letter"), false},
-		{pageSet{set: "cover", colour: "rgb", layout: "pages"}, work("cover-kit"), true},
-		{pageSet{set: "interior", colour: "rgb", layout: "pages"}, work("interior-kit"), true},
-		{pageSet{set: "cover", home: true, colour: "rgb", layout: "pages"}, work("cover-home"), true},
-		{pageSet{set: "interior", home: true, colour: "rgb", layout: "pages"}, work("interior-home"), true},
-		{pageSet{set: "supply", colour: "rgb", layout: "pages"}, work("supply-kit-check"), true},
-		{pageSet{set: "supply", home: true, colour: "rgb", layout: "pages"}, work("supply-home-check"), true},
+		{pageSet{set: "interior", black: "toner", layout: "sheets"}, out("interior"), false},
+		{pageSet{set: "cover", black: "toner", layout: "sheets"}, out("cover"), false},
+		{pageSet{set: "supply", black: "toner", layout: "pages"}, out("supply-list"), false},
+		{pageSet{set: "supply", home: true, black: "screen", layout: "pages"}, out("supply-list-letter"), false},
+		{pageSet{set: "cover", black: "screen", layout: "pages"}, work("cover-kit"), true},
+		{pageSet{set: "interior", black: "screen", layout: "pages"}, work("interior-kit"), true},
+		{pageSet{set: "cover", home: true, black: "screen", layout: "pages"}, work("cover-home"), true},
+		{pageSet{set: "interior", home: true, black: "screen", layout: "pages"}, work("interior-home"), true},
+		{pageSet{set: "supply", black: "screen", layout: "pages"}, work("supply-kit-check"), true},
+		{pageSet{set: "supply", home: true, black: "screen", layout: "pages"}, work("supply-home-check"), true},
 	}
 	for _, c := range compiles {
 		args := b.typstArgs("compile", pagesTyp, c.file, b.inputs(c.pageSet)...)
@@ -314,8 +316,8 @@ func (b *builder) build() (map[string]int, error) {
 // inputs is a page set as Typst's --input values (typst/content.typ reads them).
 func (b *builder) inputs(s pageSet) []string {
 	in := []string{"set=" + s.set, "edition=" + b.edition, "cc-by-sa=" + strconv.FormatBool(b.ccBySA)}
-	if s.colour != "" {
-		in = append(in, "colour="+s.colour)
+	if s.black != "" {
+		in = append(in, "black="+s.black)
 	}
 	if s.layout != "" {
 		in = append(in, "layout="+s.layout)
@@ -425,8 +427,9 @@ type printFile struct {
 
 // toner reports how much of each toner every printed side takes (Ghostscript's ink_cov: the
 // average amount of ink over the sheet, in percent), and fails if a black-only file takes any
-// colour. These are the file's numbers: a guide to cost and a check on the cover, not a promise
-// of what one printer lays down.
+// colour. Black is the file's own amount. The colours are screen colours, which Ghostscript turns
+// into toner with a general-purpose profile and every printer turns its own way, so C, M and Y
+// are an estimate: a guide to cost, not a promise of what one printer lays down.
 func (b *builder) toner(files []printFile) error {
 	b.logf("%-24s %7s %7s %7s %7s   toner, %% of the sheet", "side", "C", "M", "Y", "K")
 	for _, f := range files {

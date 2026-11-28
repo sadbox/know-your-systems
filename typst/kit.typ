@@ -6,37 +6,41 @@
 #import "content.typ": *
 
 // ---------- colour ----------
-// One palette, two ways of writing it (--input colour=cmyk|rgb):
-//   cmyk  for the files the team prints from, so the file says exactly which toners a page uses.
-//         Greys and text are black toner only.
-//   rgb   for the files people read on a screen or print at home (the proof and the home-print
-//         editions): screen colours look the same in every viewer, and desk printers expect them.
+// The greens, the orange, the blue and the tints are screen colours in every file: a printer mixes
+// its own toners for a colour better than amounts fixed here can (fixed amounts printed dark, and
+// the orange brown, on the team's printer, November 2026).
+//
+// Black and grey are written one of two ways (--input black=toner|screen):
+//   toner   for the files the team prints from: amounts of black toner and nothing else, so type
+//           and rules print solid and take no colour toner.
+//   screen  for the files people read on a screen or print at home (the proof and the home-print
+//           editions): screen colour throughout, which looks the same in every viewer.
 // On the cover everything is black and panels are outlines.
 //
 // Typst writes a CMYK colour as toner amounts and nothing else. A grey (luma) or a PNG it tags as
-// screen colour, which a printer may build from all four toners. So in cmyk every colour here is
-// CMYK, and the artwork comes from the CMYK files art/prep_art.py makes (picture(), below).
-#let K(p) = if colour-model == "rgb" { luma(100% - p) } else { cmyk(0%, 0%, 0%, p) }
-#let black = K(100%)     // black toner alone in cmyk; in rgb, screen black
-#let paper = if colour-model == "rgb" { white } else { cmyk(0%, 0%, 0%, 0%) }   // no toner at all
+// screen colour, which a printer may build from all four toners. So as toner every black and grey
+// here is a CMYK colour, and the cover's drawing comes from the black-only file art/prep_art.py
+// makes (picture(), below).
+#let K(p) = if toner-black { cmyk(0%, 0%, 0%, p) } else { luma(100% - p) }
+#let black = K(100%)
+#let paper = if toner-black { cmyk(0%, 0%, 0%, 0%) } else { white }   // no toner at all
+// The colours that are not grey: screen colours in every file.
+#let accents = (green: rgb("#1f5a3c"), green2: rgb("#4a8457"), orange: rgb("#bf4d16"), blue: rgb("#1f4f7a"),
+  gtint: rgb("#e8f1e6"), otint: rgb("#fdeee2"), btint: rgb("#e6eef6"), sand: rgb("#f6f1e4"))
 #let c = if cover {
   (ink: black, line: black, green: black, green2: black, orange: black, blue: black,
    gtint: none, otint: none, btint: none, sand: none,
    grey: black, soft: black, rule: black, faint: black, paper: paper)
-} else if colour-model == "rgb" {
-  (ink: rgb("#1b1b1b"), line: rgb("#3a3a3a"),
-   green: rgb("#1f5a3c"), green2: rgb("#4a8457"), orange: rgb("#bf4d16"), blue: rgb("#1f4f7a"),
-   gtint: rgb("#e8f1e6"), otint: rgb("#fdeee2"), btint: rgb("#e6eef6"), sand: rgb("#f6f1e4"),
-   grey: rgb("#555"), soft: rgb("#2c2c2c"), rule: rgb("#9a9a9a"), faint: rgb("#c9c9c9"), paper: paper)
-} else {
-  (ink: K(100%), line: K(77%),
-   green: cmyk(66%, 0%, 33%, 65%), green2: cmyk(44%, 0%, 34%, 48%),
-   orange: cmyk(0%, 60%, 88%, 25%), blue: cmyk(74%, 35%, 0%, 52%),
-   gtint: cmyk(4%, 0%, 5%, 5%), otint: cmyk(0%, 6%, 11%, 1%), btint: cmyk(6%, 3%, 0%, 4%), sand: cmyk(0%, 2%, 7%, 4%),
+} else if toner-black {
+  accents + (ink: K(100%), line: K(77%),
    grey: K(67%), soft: K(83%), rule: K(40%), faint: K(21%), paper: paper)
+} else {
+  accents + (ink: rgb("#1b1b1b"), line: rgb("#3a3a3a"),
+   grey: rgb("#555"), soft: rgb("#2c2c2c"), rule: rgb("#9a9a9a"), faint: rgb("#c9c9c9"), paper: paper)
 }
-// The artwork assets/<name>: as toner amounts for the print files, as a see-through PNG for the screen.
-#let picture(name, ..args) = image("/assets/" + name + if colour-model == "cmyk" { "-cmyk.jpg" } else { ".png" }, ..args)
+// The artwork assets/<name>, a see-through PNG. The cover's drawing in the files the team prints
+// from is the one exception: black toner amounts, which a PNG cannot say.
+#let picture(name, ..args) = image("/assets/" + name + if cover and toner-black { "-cmyk.jpg" } else { ".png" }, ..args)
 
 // ---------- type ----------
 // Sizes in em are multiples of the page's body size (page.typ sets it: 11 pt in the booklet), so one
