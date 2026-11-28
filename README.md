@@ -45,8 +45,9 @@ first time. `.github/workflows/image.yaml` publishes it on merge. The GHCR packa
 public once, by hand, after its first publish.
 
 To update Typst: move the `typst` image's version and digest in the `Dockerfile` (Dependabot proposes it).
-CI builds the workbook with the new image and the visual diff shows what it changed. Ghostscript and
-poppler come from Debian at whatever version it has when the image is built: neither moves type on a page.
+CI builds the workbook with the new image and the visual diff shows what it changed. Ghostscript comes
+from Debian at whatever version it has when the image is built: it measures and draws pages, and never
+moves type on one.
 
 Without Docker, `go run . pdf` does the same with Go (the version in `go.mod`), Typst (the version in
 the `Dockerfile`) and Ghostscript installed (`brew install typst ghostscript`). No Go dependencies outside
@@ -84,6 +85,9 @@ wraps a placed PDF page in screen colour.
   stay on one line is too wide for its place (a form row, a contents entry, a line of arithmetic, a
   cover line), naming the page. It also prints how much spare room each page has. A table cell with
   too many words wraps and makes its row taller, which counts toward the page's height.
+- **Every character prints:** the build fails on a character the fonts cannot draw, instead of printing
+  an empty box. Typst checks this when asked for a PDF/A file, which it can only write in screen
+  colour, so the check rides on the screen-colour run of every page (the same words as the print).
 - **Toner:** every build prints how much of each toner (C, M, Y, K) every printed side takes, as a
   percentage of the sheet, and what one copy comes to in "pages at 5% coverage", the unit a cartridge's
   yield is rated in. It fails if the cover takes any colour. These are the file's numbers (Ghostscript's
@@ -123,9 +127,9 @@ power and the internet are out.
 `.github/workflows/pages.yaml` builds it on GitHub's runner and publishes it to https://knowyoursystems.org/
 on every push to `main`; `site/` and `out/` are not committed. For a new edition, change `EDITION`. The text it shares with the booklet (the
 intro, the three questions, how to use it, the contents, the Vermont numbers, VT-Alert, the credit) is the
-booklet's own, in `shared/*.typ`: Typst reads it and hands it to the site writer as plain data
-(`shared.go`), so `{{shared "intro"}}` in `templates/site.html` is `shared/intro.typ`. Only the
-surrounding web wording is in `templates/site.html`. Styles are `templates/site.css`.
+booklet's own, in `shared/text.toml`: Typst reads the file for the print and hands the same file to the
+site writer, and `templates/site.html` lays it out (`{{stars …}}` turns a line of it into HTML). Only
+the surrounding web wording is in `templates/site.html`. Styles are `templates/site.css`.
 Every print file (the cover, interior, laminated list, proof and the two letter-size files) is on the print
 kit, https://knowyoursystems.org/print-kit/ (`kitPath` in site.go), linked from the landing page's "Make
 copies for your town". It has the paper and tools we use, how to print and bind the booklet, and the
@@ -192,15 +196,21 @@ taller column; when the build says a side is too tall, take a blank row out.
 Sections are placed so the columns come out even: fuel sits with food and water on sheet 1 (the things
 with a shelf life), and the vehicle kit sits under tools on sheet 2.
 
-## The lists
+## The lists and the shared text
 
-`shared/` holds every list item, as plain lines under headings:
+`shared/` holds what more than one page uses:
 
-- `shared/supply-list.typ`: the supply lists, which print on the laminated supply list. Each `== Heading`
-  is a section; each `- ` line is an item. Words in `_italics_` at the end of a line say how long it keeps.
-- `shared/check-ups.typ`: the check-up lists, which print in the booklet (pages 12, 20 and 21).
+- `shared/supply-list.typ`: the supply lists, which print on the laminated supply list. Each block
+  (`#let food = [` … `]`) is a section: its heading (`== Food`), then one `- ` line per item. Words in
+  `_italics_` at the end of a line say how long it keeps.
+- `shared/check-ups.typ`: the check-up lists, which print in the booklet (pages 12, 20 and 21). One block
+  per list, one `- ` line per thing to tick off.
+- `shared/text.toml`: the text the booklet shares with the website (the intro, the three questions, how
+  to use it, the contents, the Vermont numbers, VT-Alert, the credit) and the lines under the supply
+  list's title. Plain words between quotes; `*stars*` around words make them bold, and that is the only
+  markup. On the website a web address in it becomes a link by itself.
 
-To add an item, add a line. The sheets are laid out in `pages/supply-*.typ`.
+To add an item, add a line. The sheets are laid out in `pages/supply-*.typ`, which name the blocks.
 
 ## Edit
 
@@ -208,12 +218,11 @@ Every page is its own file in `pages/`, written in Typst markup: plain text, wit
 `== A heading` and `- a list line`, plus a short named piece for each thing a form needs. No HTML or CSS.
 Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
 
-    = Water
-    #subtitle[Most Vermont wells need electricity. No power, no water.]
+    #title[Water][Most Vermont wells need electricity. No power, no water.]
 
     #row[The main water shutoff is #blank]
     #row[Well and pump service #blank phone #blank-long]
-    #options[Does it need electricity? #cb yes #cb no, it is gravity-fed]
+    #options[Does it need electricity? #cb[yes] #cb[no, it is gravity-fed]]
 
     == How much to store for two weeks
     #note[*One gallon a person a day is the bare minimum.* Plan on 2 if you can.]
@@ -221,11 +230,13 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
     #tip[The bathtub math][Say the tub holds 50 gallons and four people live here.]
 
 - Page order is `pages/order.txt`, one file name per line. The count must be a multiple of 4.
-- `= Title` and `#subtitle[…]` make the page's title block, with its number.
-- `#row[…]` is one row of a form. `#blank` is a line to write on that stretches; `#blank-tiny`,
-  `#blank-short`, `#blank-medium` and `#blank-long` are fixed widths. `#cb` is a tick box. `#gap` adds a
-  little room between two parts. A row with no blank in it wraps like a sentence (`#options[…]` is the
-  same thing by another name; `tight: true` closes it up). `#bigrow[…]` is the bold row for arithmetic.
+- `#title[Title][The line under it]` makes the page's title block, with its number.
+- `#row[…]` is one row of a form, on one line. `#blank` is a line to write on that stretches to fill
+  the row; `#blank-tiny`, `#blank-short`, `#blank-medium` and `#blank-long` are fixed widths.
+  `#cb[yes]` is a tick box and the words that go with it (`#cb[]` for a box alone). `#gap` adds a little
+  room between two parts. `#bigrow[…]` is the bold row for arithmetic.
+- `#options[…]` is a row of choices, which wraps like a sentence when it is long; each tick box keeps its
+  words with it.
 - `#pg("water")` prints that page's number, so cross references survive reordering.
 - Boxes all share one build, a tinted panel with a bar down the left, and differ only in colour:
   `#tip[Title][…]` (green, a note), `#warn[Title][…]` (orange, a danger) and `#two-weeks[…]` (blue, the
@@ -233,14 +244,15 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
   Use a box for a note that sits beside something the reader fills in.
 - Advice that stands on its own is a heading and a list: `== Always`, then `- ` lines. Each line gets a
   green tick. For a list of things never to do, wrap the heading and its lines in `#never[…]`: orange
-  heading, an orange cross on every line. Orange always means "never". `#aside[…]` in a heading sets a
-  short note at the right end of its rule. A heading always stays with what follows it.
-- `#checklist[…]` turns `- ` lines into tick boxes. `#checkups("Every fall")` prints a list from
+  heading, an orange cross on every line. Orange always means "never". `#never(aside: [a short note])[…]`
+  sets the note at the right end of the heading's rule.
+- `#checklist[…]` turns `- ` lines into tick boxes; `#checklist(check-ups.every-fall)` prints a list from
   `shared/check-ups.typ`. `#own-rows(3)` adds blank tick-box rows for the household's own items, and
   `#fill-heading[Every]` is a heading the household finishes itself.
 - `#form-table(columns: …, header: …, …)` is a table with write-in cells; `blank-rows: 4` adds empty rows.
-- `#cols[…][…]` sets two columns. `#steps(6)` is numbered lines to write on. `#note[…]` is a line of
-  smaller grey text. `#contact[Name][Number][…]` is an entry on the Who to call page.
+- `#cols[…][…]` sets two columns (`=== ` lines head them; `- ` lines are tick boxes). `#steps(6)` is
+  numbered lines to write on. `#note[…]` is a line of smaller grey text. `#contact[Name][Number][…]` is an
+  entry on the Who to call page.
 - `#kit[…]` and `#home-only[…]` are words for the printed kit or the home-print edition only.
 - Spare room on a page is shared out between its parts automatically. To send it all to one place
   instead, put `#grow` there.
@@ -248,31 +260,33 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
 - Two characters need a backslash in front of them to print as themselves: `\@` and `\$` (as in
   `info\@knowyoursystems.org` and `\$200`). A line that starts with `//` is a note to editors and does
   not print.
-- The fonts hold Latin letters, figures and common signs (½ × ÷ ° ·). A character they lack prints as
-  an empty box rather than borrowing another font, so look at the proof after adding an unusual one.
+- The fonts hold Latin letters, figures and common signs (½ × ÷ ° ·). The build fails on a character
+  they lack, naming the character and, in a page file, its line.
 - Type size for the booklet is one number: `body-size` in `typst/page.typ` (11 pt now). Every text size
   written in `em` in `typst/kit.typ` scales with it; write-in rows, page numbers and page titles do not.
   Raise it and the build tells you which pages no longer fit.
 
-Text the website shares (`shared/intro.typ`, `how-to-use.typ`, `contents.typ` and the rest) is the same
-markup with nothing but words, bold, italics, links, lists and `#pg("…")`. Anything else there stops the
-build, so the print and the website can never show a shared line differently.
-
 A mistake in a page file stops the build with the file, the line and what is wrong. The build measures
 every page and **fails if anything is too tall for its page or a row runs off the side**, naming the page.
+
+The kit is built from what Typst documents: show and set rules, boxes, blocks and grids. Nothing reads a
+page's content apart, so a page is laid out as Typst lays out any document. One rule holds it together:
+between a page's own parts the space is a share of the page's spare room, and every block the kit makes
+(`blk`) sets that back to nothing inside itself. A new piece in the kit should be built from `blk` or
+`part`, never a bare `block`, or it will take the page's spare room for itself.
 
 ## Pieces
 
     pages/             every page, one file each, and order.txt
-    shared/            text the website shares with the booklet, and every list
+    shared/            text the website shares with the booklet (text.toml), and every list
     typst/kit.typ      everything a page can use, and the look of all of it
     typst/page.typ     turns a page file into a finished page, and measures it
     typst/pages.typ    sets the pages: one by one, or imposed on the printer's sheets
     typst/stitch.typ   places finished pages into the proof and the home-print workbook
-    typst/content.typ  reads the page order and the shared text
+    typst/content.typ  what is being built, the page order and the shared text
     main.go            the generator: runs Typst and Ghostscript, checks fit and toner
     serve.go           kys serve: the site on this computer, rebuilt on save
-    shared.go          the shared text as the website's HTML
+    shared.go          reads the shared text for the website
     site.go            the website writer
     checks.go          the visual diff, the link check and the facts checklist
     templates/         the website's pages and stylesheet

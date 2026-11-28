@@ -82,7 +82,7 @@
 #let part(above: 0in, below: 0in, body) = blk(width: 100%, inset: (top: above, bottom: below), body)
 // Words that must stay on one line. If they are wider than the room they have, the build is told
 // (<wide>: how far over, and the words, as near as Typst's own description of them gives).
-#let say(body) = repr(body).matches(regex("\[([^\[\]]+)\]")).map(m => m.captures.first()).join(" ")
+#let say(body) = if type(body) == str { body } else { repr(body).matches(regex("\[([^\[\]]+)\]")).map(m => m.captures.first()).join(" ") }
 #let too-wide(body, room) = {
   let over = measure(body).width - room
   if over > .5pt [#metadata((over: over / 1in, text: say(body)))<wide>]
