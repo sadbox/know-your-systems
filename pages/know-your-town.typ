@@ -6,8 +6,7 @@
 
 == Shelter
 #options[Does our town have an emergency shelter? #cb[yes] #cb[no]]
-#row[Where is it? #blank]
-#row[If there is none, the nearest shelter or warming place is #blank]
+#row[Where is it, or the nearest one? #blank]
 #row[Can we bring pets? #cb[yes] #cb[no]]
 #row[How will we hear it is open? #blank]
 
