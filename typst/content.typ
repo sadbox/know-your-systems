@@ -29,7 +29,7 @@
 #let parts(body) = if body == none { () } else if body.func() == seq { body.children.map(parts).flatten() } else { (body,) }
 // The plain words of a piece of content, for messages.
 #let plain(x) = {
-  if x == none { "" } else if x.func() == text { x.text } else if x.func() == space { " " } else if x.has("children") { x.children.map(plain).join("") } else if x.has("body") { plain(x.body) } else { "" }
+  if x == none { "" } else if type(x) == str { x } else if x.func() == text { x.text } else if x.func() == space { " " } else if x.has("children") { x.children.map(plain).join("") } else if x.has("body") { plain(x.body) } else { "" }
 }
 #let kind-of(x) = { let l = x.at("label", default: none); if l == none { none } else { str(l) } }
 #let inline-funcs = ("text", "space", "strong", "emph", "link", "smartquote", "linebreak", "symbol", "h", "box", "sub", "super", "underline")

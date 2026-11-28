@@ -59,6 +59,13 @@
   body
 }
 
+// Words that must stay on one line. If they are wider than the room they have, the build is told (<wide>).
+#let one-line(body) = layout(size => {
+  let over = measure(body).width - size.width
+  if over > .5pt [#metadata((over: over / 1in, text: plain(body)))<wide>]
+  box(body)
+})
+
 // ---------- small marks ----------
 #let tick-mark(col) = box(width: .115in, height: .095in, baseline: .5pt, curve(
   stroke: (paint: col, thickness: 1.45pt, cap: "round", join: "round"),
@@ -204,7 +211,7 @@
 #let warn(title, body) = panel(c.orange, c.otint, title, body, big: big-boxes)         // orange: a danger
 #let two-weeks(body) = panel(c.blue, c.btint, [For two weeks], body, big: big-boxes)   // blue: the recurring two-week note
 // A line of worked arithmetic (inside a box), and the answer in it.
-#let sum(body) = block(bc(1.106em, tracking: .03em, up: false, lh: 1.3, body))
+#let sum(body) = block(width: 100%, one-line(bc(1.106em, tracking: .03em, up: false, lh: 1.3, body)))
 #let answer(body) = underline(stroke: 1.3pt + c.orange, offset: 2.5pt, evade: false, body)
 
 // ---------- tables with write-in cells ----------
@@ -218,7 +225,7 @@
   let rows = calc.quo(cells.len(), n)
   let cols = columns.enumerate().map(((i, w)) => if i > 0 and type(w) == length { w + .08in } else { w })
   [#block(width: 100%, stroke: (top: 1pt + c.green), grid(
-    columns: cols, rows: (auto,) + (.245in,) * rows,
+    columns: cols,   // a row is .245 in tall, and grows (never overlaps the next) if a cell wraps
     align: (x, y) => if y == 0 { left + horizon } else if x == 0 { left + bottom } else { center + bottom },
     inset: (x, y) => if y == 0 { (top: .03in, bottom: .02in, left: if x == 0 { 0pt } else { .03in }) }
                      else { (bottom: if x == 0 { 1.6pt } else { 1pt }, left: if x == 0 { 0pt } else { .02in }, right: .02in) },
@@ -226,7 +233,10 @@
       bottom: if total and y == rows { 1pt + c.green } else { .5pt + K(53%) },
       left: if x > 0 and y > 0 { .5pt + c.rule }),
     ..header.map(h => bc(.94em, tracking: .05em, fill: c.green, h)),
-    ..cells.enumerate().map(((i, x)) => if total and calc.quo(i, n) == rows - 1 { strong(x) } else { x })))<kys-table>]
+    ..cells.enumerate().map(((i, x)) => {
+      let x = if total and calc.quo(i, n) == rows - 1 { strong(x) } else { x }
+      if calc.rem(i, n) == 0 { box(width: 0pt, height: .245in - 1.6pt, baseline: .2em) + x } else { x }
+    })))<kys-table>]
 }
 
 // ---------- columns ----------
@@ -299,7 +309,7 @@
 #let how-to-use = [#block(width: 100%, numbered(shared("how-to-use").first().items.map(words)))<kys-list>]
 #let contents = {
   let entries = shared("contents").first().items.map(e => grid(columns: (.23in, 1fr), align: bottom,
-    bc(1.146em, weight: 800, fill: c.green, lh: 1, pg(e.term.map(n => n.s).join())), box(words(e.c))))
+    bc(1.146em, weight: 800, fill: c.green, lh: 1, pg(e.term.map(n => n.s).join())), one-line(words(e.c))))
   [#block(width: 100%, inset: (top: .03in), tx(.96em, grid(columns: (1fr, 1fr, 1.3fr), column-gutter: .1in,
     ..entries.chunks(6).map(col => stack(spacing: .012in + .3em, ..col)))))<kys-list>]
 }
@@ -323,12 +333,12 @@
 
 // ---------- the cover ----------
 #let made-in(body) = block(width: 100%, stroke: (top: 3pt + c.ink), inset: (top: .09in),
-  box(stroke: 1.5pt + c.ink, inset: (x: .09in, top: .058in, bottom: .052in), bc(10.4pt, weight: 800, tracking: .13em, lh: 1, body)))
-#let cover-title(body) = pad(top: .1in, left: -.03in, display(49pt, .87, tracking: -.005em, body))
+  one-line(box(stroke: 1.5pt + c.ink, inset: (x: .09in, top: .058in, bottom: .052in), bc(10.4pt, weight: 800, tracking: .13em, lh: 1, body))))
+#let cover-title(body) = pad(top: .1in, left: -.03in, one-line(display(49pt, .87, tracking: -.005em, body)))
 #let band(small, big) = pad(top: .13in, x: -.02in, block(width: 100%, fill: c.ink, inset: (x: .1in, top: .09in, bottom: .1in), {
   display(12.5pt, 1, weight: 700, tracking: .2em, fill: c.paper, small)
   v(.035in + 6pt, weak: true)
-  display(27.5pt, 1, tracking: .035em, fill: c.paper, big)
+  one-line(display(27.5pt, 1, tracking: .035em, fill: c.paper, big))
 }))
 #let cover-line(body) = pad(top: .08in, text(size: 10.4pt, body))
 #let art(file, width: 90%) = align(center, image("/assets/" + file, width: width))

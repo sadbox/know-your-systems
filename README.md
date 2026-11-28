@@ -17,8 +17,8 @@ with a pinned Typst and Ghostscript) and runs it on this checkout, exactly as CI
 Arguments pass through, e.g. `./build -edition "March 2027"`.
 
 The pages are written in [Typst](https://typst.app) markup. Typst sets them from the fonts in
-`assets/fonts` and nothing else on the machine, so a page that fits here fits everywhere, and the same
-commit builds the same PDFs byte for byte.
+`assets/fonts` and nothing else on the machine, so a page that fits here fits everywhere. The PDFs carry
+the commit's date, not the build's, so building a commit twice gives the same files.
 
 The base image is `ghcr.io/sadbox/know-your-systems-base` (public), tagged from `base/Dockerfile` itself
 (`base/tag`: the Typst version and a hash of the file). `./kys` pulls it from GHCR, and that is the
@@ -62,8 +62,10 @@ list, an RGB picture the printer converts.
 
 ## Checks
 
-- **Every page fits:** every build fails if a page's content is too tall or a row runs off the side,
-  naming the page. It also prints how much spare room each page has.
+- **Every page fits:** every build fails if a page's content is too tall, or if something that has to
+  stay on one line is too wide for its place (a form row, a contents entry, a line of arithmetic, a
+  cover line), naming the page. It also prints how much spare room each page has. A table cell with
+  too many words wraps and makes its row taller, which counts toward the page's height.
 - **Toner:** every build prints how much of each toner (C, M, Y, K) every printed side takes, as a
   percentage of the sheet, and what one copy comes to in "pages at 5% coverage", the unit a cartridge's
   yield is rated in. It fails if the cover takes any colour. These are the file's numbers (Ghostscript's
@@ -222,6 +224,11 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
 - Spare room on a page is shared out between its parts automatically. To send it all to one place
   instead, put `#grow` there.
 - Phone numbers never break across two lines; nothing needs marking.
+- Two characters need a backslash in front of them to print as themselves: `\@` and `\$` (as in
+  `info\@knowyoursystems.org` and `\$200`). A line that starts with `//` is a note to editors and does
+  not print.
+- The fonts hold Latin letters, figures and common signs (½ × ÷ ° ·). A character they lack prints as
+  an empty box rather than borrowing another font, so look at the proof after adding an unusual one.
 - Type size for the booklet is one number: `body-size` in `typst/page.typ` (11 pt now). Every text size
   written in `em` in `typst/kit.typ` scales with it; write-in rows, page numbers and page titles do not.
   Raise it and the build tells you which pages no longer fit.
