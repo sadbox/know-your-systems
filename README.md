@@ -95,6 +95,8 @@ straight from the page files, not stitched from page PDFs: Typst wraps a placed 
   too many words wraps and makes its row taller, which counts toward the page's height.
 - **Spare room is shared, not swallowed:** every build fails if one part of a page has taken all of
   the page's spare room for itself (see Edit, below).
+- **The supply list's columns end level:** every build fails if one column of a side ends a whole row
+  or more above the other, naming the side and the short column.
 - **Every character prints:** the build fails on a character the fonts cannot draw, instead of printing
   an empty box. Typst checks this when asked for a PDF/A file, which it can only write in screen
   colour, so the check rides on the screen-colour run of every page (the same words as the print).
@@ -198,7 +200,9 @@ Every section ends with blank rows for the household's own items: the `blank:` n
 Every row is the same height on every side, so the date boxes line up across the sheets. The blank rows
 at the end of each section are what bring a side's two columns out even and close to the foot. The
 build prints the spare room for each side: when a side shows 0.5 in or more, one more blank row will fit
-in each column; when the build says a side is too tall, take a blank row out.
+in each column; when the build says a side is too tall, take a blank row out. The build also fails if
+one column of a side ends a whole row or more above the other, and says which, so adding or dropping an
+item cannot leave the two uneven unnoticed.
 
 Sections are placed so the columns come out even: fuel sits with food and water on sheet 1 (the things
 with a shelf life), and the vehicle kit sits under tools on sheet 2.

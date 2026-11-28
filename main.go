@@ -339,7 +339,8 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 	// and everything too wide for its place (<wide>).
 	// And the guard on the sharing of spare room: the two marks at the end of each booklet page
 	// (<share>, typst/page.typ), and the pages that give all their spare room to one place (<grows>).
-	const query = `(fit: query(<fit>).map(it => it.value), wide: query(<wide>).map(it => (at: it.location().page(), ..it.value)), share: query(<share>).map(it => (at: it.location().page(), ..it.value)), grows: query(<grows>).map(it => it.location().page()))`
+	// And a supply sheet whose two columns end a row or more apart (<uneven>).
+	const query = `(fit: query(<fit>).map(it => it.value), wide: query(<wide>).map(it => (at: it.location().page(), ..it.value)), share: query(<share>).map(it => (at: it.location().page(), ..it.value)), grows: query(<grows>).map(it => it.location().page()), uneven: query(<uneven>).map(it => (at: it.location().page(), ..it.value)))`
 	raw, err := b.run(b.typst, append(b.typstArgs("eval", "", "", b.inputs(s)...), "--in", pagesTyp, query)...)
 	if err != nil {
 		return 0, nil, fmt.Errorf("%s: %w", label, err)
@@ -358,7 +359,12 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 			At int
 			Y  float64
 		}
-		Grows []int
+		Grows  []int
+		Uneven []struct {
+			At    int
+			Short string
+			By    float64
+		}
 	}
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return 0, nil, fmt.Errorf("%s: fit check: %w", label, err)
@@ -377,6 +383,12 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 	for _, w := range m.Wide {
 		if w.At >= 1 && w.At <= len(m.Fit) {
 			over = append(over, fmt.Sprintf("%s (%s): a row runs %.2fin off the side (%q)", m.Fit[w.At-1].Page, label, w.Over, w.Text))
+		}
+	}
+	for _, u := range m.Uneven {
+		if u.At >= 1 && u.At <= len(m.Fit) {
+			page := m.Fit[u.At-1].Page
+			over = append(over, fmt.Sprintf("%s (%s): the %s column ends %.2fin above the other, which is room for another row. Give one of its sections another blank row (blank: in pages/%s.typ), or take one from the other column.", page, label, u.Short, u.By, page))
 		}
 	}
 	marks := map[int][]float64{}

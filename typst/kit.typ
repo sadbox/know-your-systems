@@ -160,14 +160,15 @@
 #let cb(body) = h(.07in, weak: true) + box({ box(baseline: 1.1pt, square(9.2pt)); if body != [] { h(2.6pt); body } }) + h(.07in, weak: true)
 
 // One row of a form, on one line: words, tick boxes (#cb[…]) and lines to write on (#blank).
-#let row(big: false, height: .262in, body) = blk(width: 100%, height: height, layout(size => {
+#let row-height = .262in      // a #row, and each line of #options
+#let row(big: false, height: row-height, body) = blk(width: 100%, height: height, layout(size => {
   let words = { set text(weight: 700, size: 11pt) if big; body }
   too-wide(words, size.width)
   align(bottom, pad(bottom: 1.4pt, words))
 }))
 #let bigrow = row.with(big: true)
 // A row of choices, which wraps like a sentence when it is long.
-#let options(body) = blk(width: 100%, inset: (bottom: 1.6pt), grid(columns: (0pt, 1fr), align: bottom, box(height: .262in - 1.6pt), {
+#let options(body) = blk(width: 100%, inset: (bottom: 1.6pt), grid(columns: (0pt, 1fr), align: bottom, box(height: row-height - 1.6pt), {
   set par(leading: .02in + .28em)
   body
 }))
@@ -271,8 +272,9 @@
 #let contents = {
   let entries = shared.contents.entries.map(((page, name)) => grid(columns: (.23in, 1fr), align: bottom,
     bc(1.146em, weight: 800, fill: c.green, lh: 1, pg(page)), one-line(words(name))))
+  // Three columns, filled downwards, as even as the number of entries allows.
   part(above: .03in, tx(.96em, grid(columns: (1fr, 1fr, 1.3fr), column-gutter: .1in,
-    ..entries.chunks(6).map(col => stack(spacing: .012in + .3em, ..col)))))
+    ..entries.chunks(calc.ceil(entries.len() / 3)).map(col => stack(spacing: .012in + .3em, ..col)))))
 }
 #let vermont-numbers = part(above: .03in, below: .03in, grid(columns: (auto, 1fr), column-gutter: .12in, row-gutter: .02in + .2em, align: bottom,
   ..shared.vermont-numbers.numbers.map(((number, what)) => (box(bc(13pt, weight: 800, tracking: .02em, lh: 1.05, number)), words(what))).flatten()))
@@ -365,14 +367,22 @@
   if blank > 0 { supply-rows(([~],) * blank) }
 }
 // The two columns of a list side. Every row is the same height on every side; the blank rows at
-// the end of each section are what bring the two columns out even and close to the foot.
+// the end of each section are what bring the two columns out even and close to the foot. If one
+// column ends a whole row or more above the other, it has room for another blank row, and the
+// build is told (<uneven>).
 #let supply-columns(first, second) = {
+  let gutter = .32in
   let column(body) = {
     set block(spacing: 0pt)
     show heading: it => pad(top: .07in, h2(it.body, size: 15pt))   // "== Medical list" above a column's sections
     body
   }
-  part(grid(columns: (1fr, 1fr), column-gutter: .32in, column(first), column(second)))
+  part(layout(size => {
+    let (left, right) = (first, second).map(col => measure(width: (size.width - gutter) / 2, column(col)).height)
+    let apart = calc.abs(left - right)
+    if apart >= sup.dbox + sup.dgap [#metadata((short: if left < right { "left" } else { "right" }, by: apart / 1in))<uneven>]
+    grid(columns: (1fr, 1fr), column-gutter: gutter, column(first), column(second))
+  }))
 }
 // The line at the foot of a sheet, whatever room is left above it.
 #let sheet-foot(start, web, end) = v(1fr) + part(above: .1in, blk(width: 100%, stroke: (top: lines.rule), inset: (top: .06in),
