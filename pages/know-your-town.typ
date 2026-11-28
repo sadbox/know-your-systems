@@ -8,14 +8,15 @@
 #options[Does our town have an emergency shelter? #cb[yes] #cb[no]]
 #row[Where is it? #blank]
 #row[If there is none, the nearest shelter or warming place is #blank]
-#row[Can we bring pets? #cb[yes] #cb[no] #gap How will we hear it is open? #blank]
+#row[Can we bring pets? #cb[yes] #cb[no]]
+#row[How will we hear it is open? #blank]
 
 == Who to call when it is not a 911 emergency
-#row[Emergency Management Director #blank phone #blank-long]
-#row[Fire department #blank phone #blank-long]
-#row[Ambulance or rescue squad #blank phone #blank-long]
+#row[Emergency Management Director #leader phone #blank-long]
+#row[Fire department #leader phone #blank-long]
+#row[Ambulance or rescue squad #leader phone #blank-long]
 #row[Police: #cb[State Police] #cb[sheriff] #cb[town] #gap phone #blank]
-#row[Road crew: washouts, trees down #blank phone #blank-long]
+#row[Road crew: washouts, trees down #leader phone #blank-long]
 
 == Where the town posts news
 #options[#cb[Front Porch Forum] #cb[town website] #cb[Facebook] #cb[email list] #cb[notice board]]

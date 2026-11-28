@@ -246,6 +246,8 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
   the row; `#blank-tiny`, `#blank-short`, `#blank-medium` and `#blank-long` are fixed widths.
   `#cb[yes]` is a tick box and the words that go with it (`#cb[]` for a box alone). `#gap` adds a little
   room between two parts. `#bigrow[…]` is the bold row for arithmetic.
+  `#leader` draws a thin line at mid-height from a name to what follows it (`Fire department #leader phone
+  #blank-long`): it ties the two together without looking like a place to write.
 - `#options[…]` is a row of choices, which wraps like a sentence when it is long; each tick box keeps its
   words with it.
 - `#pg("water")` prints that page's number, so cross references survive reordering.

@@ -155,6 +155,9 @@
 #let blank-medium = rule-box(.95in)
 #let blank-long = rule-box(1.35in)
 #let gap = h(.06in)                                   // a little extra room between two parts of a row
+// A thin line at the middle of the type's height, from the words before it to what comes after:
+// it ties a name to its blank across the row, and does not look like a place to write.
+#let leader = box(width: 1fr, height: 1em, baseline: .2em, inset: (bottom: .2em + .26em), align(bottom, line(length: 100%, stroke: lines.rule)))
 #let grow = v(1000fr) + place([#metadata(none)<grows>])   // (nearly) all of the page's spare room goes here
 #let kit(body) = if home { [] } else { body }         // words for the printed kit only
 #let home-only(body) = if home { body } else { [] }   // words for the home-print edition only
@@ -173,11 +176,12 @@
   pad(bottom: 1.4pt, words)
 })))
 #let bigrow = row.with(big: true)
-// A row of choices, which wraps like a sentence when it is long.
-#let options(body) = blk(width: 100%, inset: (bottom: 1.6pt), grid(columns: (0pt, 1fr), align: bottom, box(height: row-height - 1.6pt), {
+// A row of choices, which wraps like a sentence when it is long. Its first line sits where a
+// row's line does, so a heading stands the same distance above either; more lines follow below.
+#let options(body) = blk(width: 100%, inset: (top: row-height - 1.6pt - 1em, bottom: 1.6pt), {
   set par(leading: .02in + .28em)
   body
-}))
+})
 // Blank tick-box rows for the household's own items.
 #let own-rows(n, height: .27in) = range(n).map(_ => row(height: height)[#box(baseline: 1.6pt, square(10.4pt)) #blank]).join()
 // Numbered lines to write steps on: one part of the page, so its lines stay evenly together.
@@ -313,7 +317,7 @@
   one-line(box(stroke: 1.5pt + c.ink, outset: -.75pt, inset: (x: .09in + .75pt, top: .058in + .75pt, bottom: .052in + .75pt),
     bc(10.4pt, weight: 800, tracking: .13em, lh: 1, body))))
 #let cover-title(body) = pad(top: .23in, left: -.03in, one-line(display(49pt, .87, tracking: -.005em, body)))
-#let band(small, big) = pad(top: .17in, x: -.02in, blk(width: 100%, fill: c.ink, inset: (x: .1in, top: .105in, bottom: .115in), {
+#let band(small, big) = pad(top: .17in, blk(width: 100%, fill: c.ink, inset: (x: .1in, top: .105in, bottom: .115in), {
   display(12.5pt, 1, weight: 700, tracking: .2em, fill: c.paper, small)
   v(.035in + 6pt, weak: true)
   one-line(display(27.5pt, 1, tracking: .035em, fill: c.paper, big))
@@ -325,12 +329,12 @@
   place(text(fill: c.paper, stroke: (paint: c.paper, thickness: 3pt, join: "round"), body))
   body
 })
-#let bar(web, body) = pad(x: -.02in, blk(width: 100%, fill: c.ink, inset: (x: .1in, y: .1in), grid(columns: (auto, 1fr), align: (left + horizon, right + horizon),
-  bc(12pt, tracking: .05em, fill: c.paper, up: false, lh: 1, web), bc(7.7pt, weight: 600, tracking: .09em, fill: c.paper, lh: 1, body))))
+#let bar(web, body) = blk(width: 100%, fill: c.ink, inset: (x: .1in, y: .1in), grid(columns: (auto, 1fr), align: (left + horizon, right + horizon),
+  bc(12pt, tracking: .05em, fill: c.paper, up: false, lh: 1, web), bc(7.7pt, weight: 600, tracking: .09em, fill: c.paper, lh: 1, body)))
 // The foot of the front cover: the drawing, as wide as the bar, standing on the bar. A page file
 // writes it first, so that it is drawn first: it rises as far as its width makes it, and the words
 // above are set over its top.
-#let cover-foot(name, web, body) = place(bottom + center, stack(pad(x: -.02in, picture(name, width: 100%)), bar(web, body)))
+#let cover-foot(name, web, body) = place(bottom + center, stack(picture(name, width: 100%), bar(web, body)))
 // The back cover's 911 line.
 #let nine-one-one(number, body) = blk(width: 100%, stroke: (bottom: 3pt + c.ink), inset: (bottom: .06in), grid(columns: (auto, 1fr), column-gutter: .16in, align: bottom,
   display(76pt, .8, tracking: -.01em, number), pad(bottom: .03in, bc(13pt, tracking: .06em, lh: 1.08, body))))
