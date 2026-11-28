@@ -1,0 +1,80 @@
+# Text the booklet shares with the website, and a few lines its pages share with each other.
+# Plain words between quotes. *Stars* around words make them bold, and that is the only markup.
+# On the website a web address (vtalert.gov) becomes a link by itself; on paper it is just words.
+# To put a " inside the quotes, write \" .
+
+[intro]
+# The opening words: page 1 of the workbook and the top of the website. One paragraph per line.
+paragraphs = [
+  "An ice storm, a flood that takes out the road, a big snow: any of them can leave a house without power, or cut off from town, for days and sometimes for two weeks. Most advice plans for three days. This workbook plans for *two weeks*: help cannot reach everyone right away, and a household ready for two weeks can ride out almost anything shorter.",
+  "*This is our best advice, not a rulebook.* You know your house, your family and your needs best. Take what fits and change what doesn’t.",
+]
+
+[three-questions]
+title = "Ask three things about every system in the house"
+questions = [
+  "What does it need to run?",
+  "What happens when it stops?",
+  "What is our backup, and can everyone here use it?",
+]
+# The saying beside them, one printed line per entry.
+saying = ["“One is none,", "two is one.”"]
+
+[how-to-use]
+steps = [
+  "*Walk the house together.* Everyone who lives here, pencil in hand.",
+  "*Take it a page at a time.* Getting prepared can feel like a lot, so go at your own pace. A blank line is just a question to chase down.",
+  "*Try every backup once.* Start the generator. Find the shutoff and turn it.",
+  "*Picture day ten, not just the first night.* What runs out first? Thinking it through now keeps you calmer then.",
+  "*Keep this workbook where everyone can find it:* in your outage bucket, a kitchen drawer, or with the flashlights. Go through it again each fall.",
+]
+
+[contents]
+# What's inside: a page's file name (pages/<name>.typ), then the words printed beside its number.
+entries = [
+  ["household", "Our household"],
+  ["power", "Power"],
+  ["gen1", "Backup power"],
+  ["water", "Water"],
+  ["food", "Food"],
+  ["heat", "Heat and fuel"],
+  ["warm", "Staying warm"],
+  ["people", "People"],
+  ["animals", "Animals"],
+  ["firstaid", "First aid"],
+  ["touch", "Staying in touch"],
+  ["neighbors", "Neighbors, roads"],
+  ["plumbing", "Plumbing"],
+  ["seasons", "Through the year"],
+  ["storm", "When a storm comes"],
+  ["emergency", "During the emergency"],
+  ["after", "After the emergency"],
+  ["help", "Who to call"],
+]
+
+[vermont-numbers]
+# A number, then what it is for.
+numbers = [
+  ["2-1-1", "Vermont 211: shelter, food and other help"],
+  ["5-1-1", "Road and travel conditions"],
+  ["9-8-8", "Mental health crisis line"],
+  ["800-222-1222", "Poison Center"],
+]
+
+[vt-alert]
+text = "*VT-Alert:* sign up at vtalert.gov and choose your towns and counties and the alerts you want: weather and disasters, traffic and infrastructure, health and hazmat."
+
+[credit]
+# {edition} is replaced by the edition's month and year (the EDITION file).
+text = "*Local woodchuck know-how from central Vermont.* A collaboration of the towns of Tunbridge and Royalton and the Two Rivers-Ottauquechee Regional Commission (TRORC). Written by James McGuire, Brenda Field, Ari Lattanzi and Brad Salzmann. Special thanks to Kevin Geiger. Cover illustration from a photograph by James McGuire. {edition}."
+
+[share-alike]
+# Printed only when the build is told to (-cc-by-sa): every author and organization has to agree first.
+text = "*Share it.* Copy and adapt it for your town under CC BY-SA 4.0: credit us and share alike. creativecommons.org/licenses/by-sa/4.0"
+
+[supply-list]
+# Not on the website: the lines under the supply list's title, on all four sides.
+# The laminated sheets and the home-print pages word the first one differently.
+kit = "Use a wet-erase marker. Tick the box when you have it, and write the date you bought it or last replaced it. The blank rows are for your own items. A damp cloth wipes it clean. Take this sheet to the store with you."
+home = "Use a pencil. Tick the box when you have it, and write the date you bought it or last replaced it. The blank rows are for your own items. Take this sheet to the store with you."
+own = "*This is our best advice, not a rulebook.* You know your house, your family and your needs best. Buy what fits, a little at a time."

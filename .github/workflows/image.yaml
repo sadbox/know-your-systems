@@ -1,0 +1,202 @@
+name: image
+
+# The image the workbook is built with (the Dockerfile: the kys generator,
+# Typst, Ghostscript), ghcr.io/sadbox/know-your-systems. On a PR that
+# changes it: built on both platforms, and the workbook built with it. On
+# main: the same, then published as :latest, sha-<7> and its content tag
+# (./image-tag: typst-<version>-<hash of the Dockerfile and the generator's
+# source>), with provenance and an SBOM, and a GitHub build provenance
+# attestation (the repository is public). ./kys finds the image by that
+# content tag; until this publishes it, ./kys builds it from the checkout.
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - go.mod
+      - "*.go"
+      - image-tag
+      - .github/workflows/image.yaml
+  push:
+    branches:
+      - main
+    paths:
+      - Dockerfile
+      - go.mod
+      - "*.go"
+      - image-tag
+      - .github/workflows/image.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time, never cancelled; a newer run replaces one still
+# waiting. PR runs: one per ref.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('image-{0}', github.ref) || 'image-publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Each platform on its own runner (no QEMU). On main, pushed by digest.
+  build:
+    strategy:
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-26.04
+          - platform: linux/arm64
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io/sadbox/know-your-systems (main only)
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v4.4.1
+        with:
+          cache-binary: false
+
+      - name: Build for ${{ matrix.platform }}
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          load: true
+          tags: know-your-systems:test
+
+      # The real test: every PDF, with the fit check and the toner check, on this platform.
+      - name: The image builds the workbook
+        run: |
+          docker run --rm --entrypoint sh know-your-systems:test -c 'typst --version && gs --version && test -s /etc/ssl/certs/ca-certificates.crt'
+          docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/work" know-your-systems:test pdf
+
+      - name: Login to GHCR
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Push by digest
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: push
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=ghcr.io/sadbox/know-your-systems,push-by-digest=true,name-canonical=true,push=true
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Save the digest
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: mkdir -p "$RUNNER_TEMP/digest" && echo "$DIGEST" > "$RUNNER_TEMP/digest/digest.txt"
+
+      - name: Upload the digest
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: image-digest-${{ matrix.runner }}
+          path: ${{ runner.temp }}/digest/digest.txt
+          retention-days: 1
+
+  # Main only: :latest and sha-<7> pointed at both platforms.
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [build]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.tag.outputs.digest }}
+    steps:
+      - uses: docker/setup-buildx-action@v4.4.1
+        with:
+          cache-binary: false
+
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: image-digest-*
+          path: ${{ runner.temp }}/digests
+
+      # A re-run of an old publish must not move :latest back.
+      - name: Is this commit as new as :latest's?
+        id: newer
+        uses: sadbox/ci/newer-than-latest@v0.7.0
+        with:
+          image: ghcr.io/sadbox/know-your-systems
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # The content tag is never moved: an existing one already names a
+      # build of this exact Dockerfile and generator.
+      - name: Point :latest, sha-<7> and the content tag at both platforms
+        id: tag
+        env:
+          NEWER: ${{ steps.newer.outputs.newer }}
+        run: |
+          ref=ghcr.io/sadbox/know-your-systems
+          content=$(./image-tag)
+          amd64=$(cat "$RUNNER_TEMP/digests/image-digest-ubuntu-26.04/digest.txt")
+          arm64=$(cat "$RUNNER_TEMP/digests/image-digest-ubuntu-26.04-arm/digest.txt")
+          tags=(-t "${ref}:sha-${GITHUB_SHA::7}")
+          if [ "$NEWER" = true ]; then tags+=(-t "${ref}:latest"); fi
+          if docker buildx imagetools inspect "${ref}:${content}" >/dev/null 2>&1; then
+            echo "${ref}:${content} already exists; left as it is"
+          else
+            tags+=(-t "${ref}:${content}")
+          fi
+          docker buildx imagetools create "${tags[@]}" "${ref}@${amd64}" "${ref}@${arm64}"
+          docker buildx imagetools inspect "${ref}:sha-${GITHUB_SHA::7}" | head -3 >> "$GITHUB_STEP_SUMMARY"
+          digest=$(docker buildx imagetools inspect "${ref}:sha-${GITHUB_SHA::7}" --format '{{json .Manifest}}' | jq -r .digest)
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+
+  # GitHub artifact attestation (build provenance, signed through the
+  # workflow's OIDC token) for the multi-arch index publish pushed, also
+  # pushed to GHCR next to the image. Its own job, so only it holds
+  # id-token/attestations, and a failed attestation can be re-run without
+  # rebuilding or re-tagging. No storage record (that needs
+  # artifact-metadata: write). Verify with
+  #   gh attestation verify oci://ghcr.io/sadbox/know-your-systems:latest -R sadbox/know-your-systems
+  attest:
+    needs: [publish]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write # sign the attestation (Sigstore, via the OIDC token)
+      attestations: write # store it in this repository's attestations
+      packages: write # push it to ghcr.io next to the image
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-name: ghcr.io/sadbox/know-your-systems
+          subject-digest: ${{ needs.publish.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false

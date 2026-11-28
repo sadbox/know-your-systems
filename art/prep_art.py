@@ -8,6 +8,9 @@ Output: assets/groundhog-cover.png  ink only, as black with transparency, croppe
                                     enlarged so edges stay crisp at 4.6 in wide. Unprinted areas are
                                     transparent, so the cover stock shows through.
         assets/groundhog-spot.png   the animal alone, softly faded at the edges, in the inside-page green.
+        assets/groundhog-cover-cmyk.jpg
+                                    the cover drawing for the cover the team prints from, as black
+                                    toner alone (CMYK) on white. A PNG cannot say which toner to use.
         assets/site/favicon.png, apple-touch.png   the spot on the cover colour, for the website
 Run   : uv run art/prep_art.py
 """
@@ -48,6 +51,12 @@ fade = np.clip((1.0 - r) / 0.28, 0, 1)
 spot[..., 3] = (spot[..., 3] * fade).astype(np.uint8)
 Image.fromarray(spot).save(os.path.join(here, '..', 'assets', 'groundhog-spot.png'), optimize=True)
 print('cover', cover.shape[1], 'x', cover.shape[0], ' spot', w, 'x', h)
+
+# for the cover the team prints from: the amount of ink (the alpha) as black toner, on unprinted white
+black = np.zeros(cover.shape[:2] + (4,), np.uint8)
+black[..., 3] = cover[..., 3]
+Image.fromarray(black, 'CMYK').save(os.path.join(here, '..', 'assets', 'groundhog-cover-cmyk.jpg'),
+                                    quality=97, subsampling=0, optimize=True)    # hard edges, so little compression
 
 # website icons: the spot on the cover colour, square
 os.makedirs(os.path.join(here, '..', 'assets', 'site'), exist_ok=True)

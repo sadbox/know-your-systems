@@ -1,7 +1,7 @@
-{{/* The website. Written to <site>/ by `go run . -site site`; see site.go. It is a place to get the
+{{/* The website. Written to <site>/ by `kys site`; see site.go. It is a place to get the
       PDFs, not a place to fill anything in: the workbook has to work with the power and internet out.
-      Text shared with the print comes from the named blocks in interior.html, cover.html,
-      sheet.html and lists.html. Only the wording around it lives here. */}}
+      Text shared with the print is shared/text.toml, here as .Shared: {{stars …}} turns a line
+      of it into HTML (*stars* are bold). Only the wording around it lives here. */}}
 
 {{define "site-head"}}<!doctype html>
 <html lang="en">
@@ -11,13 +11,13 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="{{.Root}}assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="{{.Root}}assets/apple-touch.png">
-<link rel="preload" href="{{.Root}}assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{.Root}}assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{.Root}}assets/fonts/barlow-condensed-latin-800-normal.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="{{.Root}}assets/fonts/atkinson-hyperlegible-latin-400-normal.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="{{.Root}}assets/site.css">
 {{end}}
 
 {{define "site-share-tags"}}
-<meta name="description" content="A free workbook and supply list from central Vermont emergency managers for getting a household through a two-week power outage. Ask us for a printed copy, or print it at home.">
+<meta name="description" content="A workbook and supply list from central Vermont emergency managers for getting a household through a two-week power outage. Ask us for a printed copy, or download it free and print it at home.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Emergency Preparedness Workbook: Surviving a Two-Week Power Outage">
 <meta property="og:description" content="Know your power, water, heat and food before the lights go out. Ask us for a printed copy, or print it at home.">
@@ -34,7 +34,7 @@
 <footer class="site-foot">
   <div class="wrap">
     <p><b>This is our best advice, not a rulebook.</b> You know your house, your family and your needs best.</p>
-    <p class="fine">{{template "credit-text" .}}</p>
+    <p class="fine">{{stars (index .Shared "credit").text}}</p>
   </div>
   <div class="bar"><span>Know your systems</span><span>Practical advice from local emergency managers</span></div>
 </footer>
@@ -59,8 +59,9 @@
       <div class="cta">
         <a class="btn" href="#copy">Get a printed copy</a>
         <a class="btn alt" href="#print">Print it yourself</a>
+        <a class="btn alt" href="#make">Print booklets for your town</a>
       </div>
-      <p class="free">Free. A website is no help with the power and the internet out, so get it on paper now.</p>
+      <p class="free">Free to download and print at home. A website is no help with the power and the internet out, so get it on paper now.</p>
     </div>
     <div class="art"><img src="assets/groundhog-cover.png" width="2048" height="1918" alt="A woodchuck standing up in a meadow"></div>
   </div>
@@ -70,7 +71,12 @@
 <main>
 <section class="wrap block">
   <h2>Why two weeks</h2>
-  {{template "kys-intro"}}
+  {{range $i, $p := (index .Shared "intro").paragraphs}}<p class="lede{{if $i}} own{{end}}">{{stars $p}}</p>
+  {{end}}{{with index .Shared "three-questions"}}<div class="q3">
+    <div class="t">{{stars .title}}</div>
+    <ol>{{range .questions}}<li>{{stars .}}</li>{{end}}</ol>
+    <div class="say">{{range $i, $line := .saying}}{{if $i}}<br>{{end}}{{stars $line}}{{end}}</div>
+  </div>{{end}}
 </section>
 
 <section class="wrap block" id="copy">
@@ -106,61 +112,49 @@
   <p class="n">Keep the printed copy where everyone can find it: in your outage bucket, a kitchen drawer, or with the flashlights.</p>
 </section>
 
+<section class="wrap block" id="make">
+  <h2>Print booklets for your town</h2>
+  <div class="contact towns">
+    <p class="lede">Handing out copies at town meeting, the fire station or the food shelf? Print the real thing: a stapled booklet and a laminated supply list.</p>
+    <p>The print kit has every file we print from, the paper and tools we use, and each step: printing, folding, stapling, trimming and laminating.</p>
+    <a class="btn" href="{{.KitPath}}/">Open the print kit</a>
+    <p class="n">Questions about printing a batch? <a href="mailto:info@knowyoursystems.org?subject=Printing%20booklets">Email us</a>.</p>
+    {{/* Any invitation to change the wording waits for the CC BY-SA license (-cc-by-sa). */}}
+    {{if ccbysa}}<p class="n">Want different wording for your town? <a href="{{.KitPath}}/#edit">Make your own edition</a>. {{stars (index .Shared "share-alike").text}}</p>{{end}}
+  </div>
+</section>
+
 <section class="wrap block">
   <h2>How to use this workbook</h2>
-  {{template "kys-how"}}
+  <ol class="how">{{range (index .Shared "how-to-use").steps}}
+    <li>{{stars .}}</li>{{end}}
+  </ol>
 </section>
 
 <section class="wrap block">
   <h2>What’s inside</h2>
   <p class="n">Page numbers match the printed workbook.</p>
-  {{template "kys-toc"}}
+  <div class="toc">{{range (index .Shared "contents").entries}}
+    <span><b>{{pageno (index . 0)}}</b>{{index . 1}}</span>{{end}}
+  </div>
 </section>
 
 <section class="wrap block numbers">
   <h2>Numbers to know in Vermont</h2>
   <div class="big"><div class="nine">911</div><div class="say">Fire · Ambulance · Police<br>Any emergency</div></div>
-  {{template "vt-numbers"}}
-  <p class="n">{{template "vt-alert"}}</p>
+  <div class="nums">{{range (index .Shared "vermont-numbers").numbers}}
+    <b>{{index . 0}}</b><span>{{stars (index . 1)}}</span>{{end}}
+  </div>
+  <p class="n">{{stars (index .Shared "vt-alert").text}}</p>
 </section>
 
-<section class="wrap block" id="make">
-  <h2>Make copies for your town</h2>
-  <p>Want to print a batch for your town{{if ccbysa}}, or adapt it{{end}}? The <a href="{{.KitPath}}/">print kit</a> has every file we print from, the paper we use, and how we fold and staple the booklet and laminate the supply list.</p>
-  {{if ccbysa}}<p class="n">{{template "cc-by-sa"}}</p>{{end}}
-  {{/* The source and any invitation to change the wording wait for the CC BY-SA license (-cc-by-sa). */}}
-  {{if ccbysa}}<p class="n">The workbook is built from source on GitHub: <a href="{{.Repo}}">{{.RepoName}}</a>. Clone it to change the wording for your town and build your own PDFs.</p>{{end}}
-</section>
 </main>
 {{template "site-foot" .}}
 {{end}}
 
 
-{{/* The picture shown when someone shares a link to the site: 1200 x 630 px. */}}
-{{define "site-share"}}
-<style>
-html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f9c995;color:#000}
-.s{display:grid;grid-template-columns:1fr 470px;height:630px;box-sizing:border-box;padding:46px 40px 0 64px}
-.made{border-top:6px solid #000;padding-top:16px;margin:0}
-.made span{display:inline-block;border:3px solid #000;padding:7px 14px 6px;font:800 21px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.13em}
-.t{font:800 96px/.87 "Barlow Condensed";text-transform:uppercase;margin:22px 0 0 -4px}
-.b{background:#000;color:#f9c995;font:800 54px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.035em;padding:14px 18px 16px;margin:24px 0 0 -4px;white-space:nowrap}
-.b small{display:block;font:700 23px/1 "Barlow Condensed";letter-spacing:.2em;margin-bottom:6px}
-.a{align-self:end;line-height:0}.a img{width:100%}
-</style>
-<div class="s">
-  <div>
-    <p class="made"><span>Local woodchuck know-how from central Vermont</span></p>
-    <div class="t">Emergency<br>preparedness<br>workbook</div>
-    <div class="b"><small>Surviving a</small>Two-week power outage</div>
-  </div>
-  <div class="a"><img src="{{img "groundhog-cover.png"}}" alt=""></div>
-</div>
-{{end}}
-
-
 {{/* The print kit: every print file, the paper and tools we use, and how we print and bind it.
-      Linked from the landing page ("Make copies for your town"). Written to <site>/<kitPath>/ (site.go). */}}
+      Linked from the landing page ("Print booklets for your town"). Written to <site>/<kitPath>/ (site.go). */}}
 {{define "kit-card"}}<article class="card">
   <h3>{{.T}}</h3>
   <p class="facts">{{.D.Pages}} {{.Unit}} · PDF, {{.D.Size}}</p>
@@ -186,8 +180,8 @@ html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f9c995;
 </header>
 <main class="wrap">
   <p class="lede">Everything we print, and how we print, fold and staple it. Use it to make copies for your town.</p>
-  {{if ccbysa}}<p class="n">{{template "cc-by-sa"}}</p>{{end}}
-  {{if ccbysa}}<p class="n">The PDFs are built from source: <a href="{{.Repo}}">{{.RepoName}}</a> on GitHub. Clone it to change the wording for your town and build your own; its README explains how.</p>{{end}}
+  {{if ccbysa}}<p class="n">{{stars (index .Shared "share-alike").text}}</p>{{end}}
+  {{if ccbysa}}<p class="n">Want different wording for your town, or to help fix ours? <a href="#edit">Make your own edition</a>.</p>{{end}}
   <p class="build">{{.Edition}} edition{{if .Commit}} · built from {{if and ccbysa (commitURL .Commit)}}<a href="{{.Repo}}/commit/{{.Commit}}"><code>{{.Commit}}</code></a>{{else}}<code>{{.Commit}}</code>{{end}}{{end}} on {{.Built}}</p>
 
   <section class="block">
@@ -230,7 +224,7 @@ html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f9c995;
   <section class="block">
     <h2>The proof</h2>
     <div class="cards">
-      {{template "kit-card" (kit "Proof" .Kit.proof "pages" "<p>Every booklet page in reading order at 5.5 × 8.5 in, for reading and checking on screen. The cover pages are tinted to suggest the stock. Not for printing.</p>")}}
+      {{template "kit-card" (kit "Proof" .Kit.proof "pages" "<p>Every booklet page in reading order at 5.5 × 8.5 in, for reading and checking on screen, in screen colors. The cover pages are tinted to suggest the stock. Not for printing.</p>")}}
     </div>
   </section>
 
@@ -239,7 +233,7 @@ html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f9c995;
     <div class="cards">
       {{template "kit-card" (kit "Cover" .Kit.cover "sides" "<p>Black only, for light colored cover stock.</p>")}}
       {{template "kit-card" (kit "Interior" .Kit.interior "sides" "<p>Full color, six sheets.</p>")}}
-      {{template "kit-card" (kit "Supply list" .Kit.laminated "pages" "<p>Two sheets, worded for a laminated copy and a wet-erase marker.</p>")}}
+      {{template "kit-card" (kit "Supply list" .Kit.laminated "pages" "<p>Full color, two sheets, worded for a laminated copy and a wet-erase marker.</p>")}}
     </div>
   </section>
 
@@ -251,6 +245,24 @@ html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f9c995;
       {{template "kit-card" (kit "Supply list, letter size" .Supply "pages" "<p>Worded for pencil on plain paper.</p>")}}
     </div>
   </section>
+  {{/* How to change the workbook: only once it is licensed for that (-cc-by-sa). */}}
+  {{if ccbysa}}<section class="block" id="edit">
+    <h2>Make your own edition</h2>
+    <p class="lede">Change the wording for your town, or help us fix ours. Every page is a plain text file of words. The design lives somewhere else, so you can change what a page says without touching how it looks.</p>
+    <p class="n">{{stars (index .Shared "share-alike").text}}</p>
+    <dl class="kit-list">
+      <dt>Tell us</dt>
+      <dd>Found a mistake, a phone number that changed, or advice that doesn’t fit where you live? <a href="mailto:info@knowyoursystems.org?subject=A%20change%20to%20the%20workbook">Email us</a> and we’ll change it.</dd>
+      <dt>Change a page on GitHub</dt>
+      <dd>The source is at <a href="{{.Repo}}">{{.RepoName}}</a>. Each page of the booklet is one file in <a href="{{.Repo}}/tree/main/pages"><code>pages/</code></a>. Open the file, choose the pencil, change the words and propose the change. Every proposal is built for you, and the build says which page it is if your words no longer fit.</dd>
+      <dt>Build your own</dt>
+      <dd>You need <a href="https://www.docker.com/">Docker</a> and git, and nothing else. Clone the repository and run <code>./kys serve</code>: it shows the website and every PDF at <code>localhost:8080</code>, and builds them again each time you save a file. <code>./build</code> writes the finished files. The <a href="{{.Repo}}#readme">README</a> lists every piece a page can use.</dd>
+      <dt>What to change for another town</dt>
+      <dd>The Vermont phone numbers and the credit are in <code>shared/text.toml</code>. The front and back covers are <code>pages/front-cover.typ</code> and <code>pages/back-cover.typ</code>. The edition’s name is the <code>EDITION</code> file.</dd>
+      <dt>With an AI assistant</dt>
+      <dd>The repository has an <a href="{{.Repo}}/blob/main/AGENTS.md"><code>AGENTS.md</code></a>, which tells a coding assistant how the pages are written and how to check its work. Ask it for the change in plain words.</dd>
+    </dl>
+  </section>{{end}}
 </main>
 {{template "site-foot" .}}
 {{end}}

@@ -10,58 +10,118 @@ Commission (TRORC). Written by James McGuire, Brenda Field, Ari Lattanzi and Bra
 
 ## Build
 
-    ./build                           # the PDFs to ./out and the website to ./site, in the pinned container
+    ./build                           # the PDFs to ./out and the website to ./site
+    ./kys serve                       # the same, at http://localhost:8080, rebuilt whenever you save a file
 
-Needs Docker. `./build` builds the `Dockerfile` (the generator) on the base image (`base/Dockerfile`: Debian
-with a pinned Chromium) and runs it on this checkout, exactly as CI and the website's deploy do, so a page
-that fits here fits there. Arguments pass through, e.g. `./build -edition "March 2027"`.
+Needs Docker and git, and nothing else. Both run one image, `ghcr.io/sadbox/know-your-systems` (the `Dockerfile`:
+the generator, Typst and Ghostscript), on this checkout, exactly as CI and the website's deploy do.
+Arguments pass through, e.g. `./build -edition "March 2027"`.
 
-The base image is `ghcr.io/sadbox/know-your-systems-base` (public), tagged from `base/Dockerfile` itself
-(`base/tag`: the Chromium version and a hash of the file). `./kys` pulls it from GHCR, and that is the
-only way it gets it. No login is needed.
+`./kys` runs any of the generator's commands in that image:
 
-To update Chromium: in one pull request, move `SNAPSHOT` in `base/Dockerfile` to a later
-snapshot.debian.org date and `CHROMIUM`, `POPPLER` and `CA_CERTIFICATES` to the versions on it, and build
-with `KYS_BUILD_BASE=1 ./build` (the new base isn't published until the merge). CI builds it the same way
-for a change to `base/`, the visual diff shows what it changed, and on merge `base.yaml` publishes it.
+| Command | What it does |
+|---|---|
+| `./kys pdf` | The six PDFs, into `./out`. |
+| `./kys site` | The PDFs and the website, into `./site`. `./build` is this, with the commit and its date filled in. |
+| `./kys serve` | Builds the website and serves it on this computer only, at http://localhost:8080 (`KYS_PORT=9000 ./kys serve` for another port). Save a page file and it rebuilds in a few seconds; refresh the browser to see it. The proof is at `/print-kit/`. A mistake, or a page that no longer fits, is reported in the terminal and the last good build stays up. For looking at a change, not for hosting the site. |
+| `./kys diff OLD` | Compares every PDF in the directory `OLD` with the same one in `./out`, page by page. |
+| `./kys links` | Fetches every web address the print shows. |
+| `./kys facts` | Lists every printed phone number and web address, to re-verify. |
 
-`go run .` also works, with Go (the version in `go.mod`) and your own Chrome or Chromium, for quick
-edits. Its fit check can differ from the container's by a few hundredths of an inch, so check with
-`./build` before a pull request. No Go dependencies outside the standard library.
+`./kys pdf -h` and the like list a command's options: `-edition "March 2027"` (the back-cover credit;
+default: the `EDITION` file), `-allow-overflow` (while editing: build even if a page does not fit),
+`-cc-by-sa` (the CC BY-SA 4.0 notice and the website's link to the source; off until every author agrees),
+and for the website `-site-url https://example.org/` (another address, for the link-preview tags).
 
-    go run .                          # writes the five PDFs to ./out
-    go run . -edition "March 2027"    # edition line in the back-cover credit (default: the EDITION file)
-    go run . -chrome /path/to/chrome  # if Chrome is not on PATH (or set $CHROME)
-    go run . -allow-overflow          # while editing: build even if a page does not fit
-    go run . -cc-by-sa                # CC BY-SA 4.0 notice and the website's link to the source; off until every author agrees
+The pages are written in [Typst](https://typst.app) markup. Typst sets them from the fonts in
+`assets/fonts` and nothing else on the machine, so a page that fits here fits everywhere. The PDFs carry
+the commit's date, not the build's, so building a commit twice gives the same files.
+
+The image is tagged from what goes into it (`./image-tag`: the Typst version and a hash of the
+`Dockerfile` and the generator's source), so `./kys` always runs the generator that matches the checkout.
+It pulls that tag from GHCR, which needs no login: the package is public. If the tag is not there,
+because the `Dockerfile` or the Go code has changed here, it builds the image from the checkout instead,
+which takes a minute the first time. `.github/workflows/image.yaml` publishes it on merge.
+
+To update Typst: move the `typst` image's version and digest in the `Dockerfile`. Dependabot proposes it in a
+pull request of its own, which a person merges after reading its visual diff.
+CI builds the workbook with the new image and the visual diff shows what it changed. Ghostscript comes
+from Debian at whatever version it has when the image is built: it measures and draws pages, and never
+moves type on one.
+
+Without Docker, `go run . pdf` does the same with Go (the version in `go.mod`), Typst (the version in
+the `Dockerfile`) and Ghostscript installed (`brew install typst ghostscript`). No Go dependencies outside
+the standard library.
 
 | File | What it is |
 |---|---|
-| `out/know-your-systems-cover.pdf` | Cover. One letter sheet, two sides: outside (back, front) and inside (Know your town, Home map). Black only. |
+| `out/know-your-systems-cover.pdf` | Cover. One letter sheet, two sides: outside (back, front) and inside (Know your town, Home map). Black toner only: the build measures it and fails if any side takes colour. |
 | `out/know-your-systems-interior.pdf` | Inside pages laid out as printer spreads. Six letter sheets, twelve sides. Full color. |
 | `out/know-your-systems-supply-list.pdf` | The laminated two-week supply list: two sheets, four sides. Sheet 1: food, water and fuel, then the Medical and Household lists. Sheet 2: Hardware list, then the outage bucket, safety notes and "Anything else". A date box for each item, and blank rows at the end of every section. |
-| `out/know-your-systems-proof.pdf` | Every booklet page in reading order at 5.5 x 8.5 in, for review on screen. Cover pages are tinted light orange here to suggest the stock; the cover PDF itself has no tint. |
+| `out/know-your-systems-proof.pdf` | Every booklet page in reading order at 5.5 x 8.5 in, for review on screen, in screen colours (RGB). Cover pages are tinted light orange here to suggest the stock; the cover PDF itself has no tint. |
+
+### Colour
+
+In the three files the team prints from (cover, interior, supply list), text and rules are written as
+black toner and nothing else, so they print solid and take no colour toner. The cover is black toner
+alone. Nothing is grey: a printer makes grey by breaking black into dots, which roughens small type and
+thin lines. So all type is the one black, set apart by size and italics, and a line that should read as
+light is a thin solid one (`lines` in `typst/kit.typ`, in whole dots of a 600 dpi printer).
+
+The green, orange and blue headings, the tinted boxes and the woodchuck are screen colours, as in every
+other file, and the printer mixes its own toners for them. The files people read on a screen or print
+at home (the proof and the two home-print editions) are screen colour throughout, which every viewer
+shows the same way.
+
+That split comes from test prints on the team's laser printer over AirPrint (November 2026). With the
+colours written as fixed toner amounts too, they came out dark and the orange brown: the amounts were a
+formula's, not that printer's, and the print path gives no say in how the printer converts them. Left as
+screen colours, the printer converts them as it is built to. Black written as toner printed blacker than
+the dark grey the screen files then used, so it stayed, and every edition's type is now full black.
+
+The palette is one table at the top of `typst/kit.typ`.
+
+Typst writes a CMYK colour as toner amounts and nothing else, but tags a grey or a PNG as screen
+colour, which a printer may build from all four toners. So in the print files black is a
+CMYK colour, and the cover's drawing is the black-only copy `art/prep_art.py` makes
+(`assets/groundhog-cover-cmyk.jpg`). For the same reason the cover and interior are imposed by Typst
+straight from the page files, not stitched from page PDFs: Typst wraps a placed PDF page in screen colour.
 
 ## Checks
 
-- **Every page fits:** every build fails if a page's content is too tall or a row runs off the side.
+- **Every page fits:** every build fails if a page's content is too tall, or if something that has to
+  stay on one line is too wide for its place (a form row, a contents entry, a line of arithmetic, a
+  cover line), naming the page. It also prints how much spare room each page has. A table cell with
+  too many words wraps and makes its row taller, which counts toward the page's height.
+- **Spare room is shared, not swallowed:** every build fails if one part of a page has taken all of
+  the page's spare room for itself (see Edit, below).
+- **The supply list's columns end level:** every build fails if one column of a side ends a whole row
+  or more above the other, naming the side and the short column.
+- **Every character prints:** the build fails on a character the fonts cannot draw, instead of printing
+  an empty box. Typst checks this when asked for a PDF/A file, which it can only write in screen
+  colour, so the check rides on the screen-colour run of every page (the same words as the print).
+- **Toner:** every build prints how much of each toner (C, M, Y, K) every printed side takes, as a
+  percentage of the sheet, and what one copy comes to in "pages at 5% coverage", the unit a cartridge's
+  yield is rated in. It fails if the cover takes any colour. Black is the file's own amount. C, M and Y
+  are an estimate: the colours are screen colours, which Ghostscript (`ink_cov`) turns into toner with a
+  general-purpose profile and every printer turns its own way. Good for comparing editions and
+  estimating cost, not a promise of what one printer lays down.
 - **What a change does to the pages:** on every pull request, ci.yaml's `visual-diff` job builds the base
   branch and the PR, compares every PDF page by page, and lists the changed pages in the job summary,
   with pictures (old, new, changes in red) in the run's `page-diff` artifact. Locally:
-  `./kys -diff <other checkout>/out` after `./build`.
+  `./kys diff <other checkout>/out` after `./build`.
 - **The printed web addresses:** `.github/workflows/checks.yaml` fetches every one on the 1st of the month
-  (`./kys -links`); a site that turns automated checks away, or answers only over http, is a warning.
+  (`./kys links`); a site that turns automated checks away, or answers only over http, is a warning.
 - **The facts, yearly:** on September 1st the same workflow opens an issue listing every printed phone
-  number and web address as a checklist for a person to re-verify before the fall reprint (`./kys -facts`).
+  number and web address as a checklist for a person to re-verify before the fall reprint (`./kys facts`).
 - **The site:** knowyoursystems.org is a Synthetic Monitoring website check in homelab-configs
   (`tofu/monitoring/synthetics.tf`), with the other sites' "website down" alert.
 
-`./kys` runs any of the generator's commands in the same container as `./build`.
 
 ## Home-print editions and the website
 
-    go run . -site site                                   # also writes the website to ./site, for https://knowyoursystems.org/
-    go run . -site site -site-url https://example.org/    # the same, for another address (used in the link-preview tags)
+    ./kys site                                    # the PDFs and the website, to ./site, for https://knowyoursystems.org/
+    ./kys site -site-url https://example.org/     # the same, for another address (used in the link-preview tags)
 
 Two more PDFs are built for anyone to print on a desk printer. The website offers only these:
 
@@ -70,17 +130,20 @@ Two more PDFs are built for anyone to print on a desk printer. The website offer
 | `out/know-your-systems-workbook-letter.pdf` | Every booklet page in reading order, enlarged 1.28x onto its own portrait letter page (about 14 pt type). Print single- or double-sided; nothing to fold or staple. |
 | `out/know-your-systems-supply-list-letter.pdf` | The supply list worded for pencil on plain paper instead of a wet-erase marker on a laminated sheet. |
 
-The wording differences are sheets-mode blocks, `{{if .Sheets}}…{{else}}…{{end}}`: pencil instead of a wet-erase marker on the supply list, the supply list's name on the Food page, and page names ("the Know your town page") where the booklet says "inside the front cover". Without `.Sheets` (workbook mode) the text is for the printed kit.
-The build fit-checks both home editions too.
+The wording differences are marked in the page files: `#kit[…]` prints in the printed kit only and
+`#home-only[…]` in the home-print editions only. They cover pencil instead of a wet-erase marker on the
+supply list, the supply list's name on the Food page, and page names ("the Know your town page") where
+the booklet says "inside the front cover". The build fit-checks both home editions too.
 
-`-site` writes a static website to the directory you name: `index.html` (the landing page and downloads), `downloads/`
+`./kys site` writes a static website to `./site` (`-to` names another directory): `index.html` (the landing page and downloads), `downloads/`
 and `assets/`. The site is only a place to get the PDFs. Nothing is filled in online: the workbook has to work when the
 power and the internet are out.
 `.github/workflows/pages.yaml` builds it on GitHub's runner and publishes it to https://knowyoursystems.org/
-on every push to `main`; `site/` and `out/` are not committed. For a new edition, change `EDITION`. Its text comes from the same templates as the print, through
-named blocks shared with the booklet (`kys-intro`, `kys-how`, `kys-toc`, `vt-numbers`, `vt-alert`,
-`credit-text`); only the surrounding web wording is in
-`templates/site.html`. Styles are `templates/site.css`.
+on every push to `main`; `site/` and `out/` are not committed. For a new edition, change `EDITION`. The text it shares with the booklet (the
+intro, the three questions, how to use it, the contents, the Vermont numbers, VT-Alert, the credit) is the
+booklet's own, in `shared/text.toml`: Typst reads the file for the print and hands the same file to the
+site writer, and `templates/site.html` lays it out (`{{stars …}}` turns a line of it into HTML). Only
+the surrounding web wording is in `templates/site.html`. Styles are `templates/site.css`.
 Every print file (the cover, interior, laminated list, proof and the two letter-size files) is on the print
 kit, https://knowyoursystems.org/print-kit/ (`kitPath` in site.go), linked from the landing page's "Make
 copies for your town". It has the paper and tools we use, how to print and bind the booklet, and the
@@ -122,80 +185,140 @@ repeat it. The check-up lists are in the booklet only (pages 12, 20 and 21).
    the item; a damp cloth clears it.
 
 Each list side is three columns: tick boxes, words, date boxes. The rules run under the words only, so no
-rule comes near a box. The values at the top of the `.supply` block in `style.css` set the sizes:
+rule comes near a box. The `sup` line in `typst/kit.typ` sets the sizes:
 
 | Value | What it sets | Now |
 |---|---|---|
-| `--dw`, `--dbox` | outside width and height of a date box | 0.98 x 0.39 in |
-| `--dgap` | clear space between one date box and the next; a one-line row is `--dbox` + `--dgap` tall | 0.11 in |
-| `--tbox` | outside size of a tick box | 0.22 in |
-| `--tick`, `--dcol` | width kept for the tick box and for the date box | 0.32 in, 1.06 in |
+| `dw`, `dbox` | outside width and height of a date box | 0.98 x 0.39 in |
+| `dgap` | clear space between one date box and the next; a one-line row is `dbox` + `dgap` tall | 0.11 in |
+| `tbox` | outside size of a tick box | 0.22 in |
+| `tick`, `dcol` | width kept for the tick box and for the date box | 0.32 in, 1.06 in |
 
-Every section ends with blank rows for the household's own items. In `templates/sheet.html` each one is
-a `{{template "sup-blank"}}` after the section's list; add or remove them there.
+Every section ends with blank rows for the household's own items: the `blank:` number on its
+`#supply-section(supply-list.food, blank: 2)` line in `pages/supply-*.typ`.
 
-The list sides fill the sheet. Both columns run down to the footer, and the rows of a column share
-whatever room is left over, so rows end up a little taller than the minimum above and no blank band is
-left at the foot. The build still prints the real spare room for each side (it measures with the
-stretching switched off). When a side shows 0.5 in or more to spare, one more blank row will fit in its
-taller column; when the build says a side is too tall, take a blank row out.
+Every row is the same height on every side, so the date boxes line up across the sheets. The blank rows
+at the end of each section are what bring a side's two columns out even and close to the foot. The
+build prints the spare room for each side: when a side shows 0.5 in or more, one more blank row will fit
+in each column; when the build says a side is too tall, take a blank row out. The build also fails if
+one column of a side ends a whole row or more above the other, and says which, so adding or dropping an
+item cannot leave the two uneven unnoticed.
 
 Sections are placed so the columns come out even: fuel sits with food and water on sheet 1 (the things
 with a shelf life), and the vehicle kit sits under tools on sheet 2.
 
-## The lists
+## The lists and the shared text
 
-`templates/lists.html` holds every list item:
+`shared/` holds what more than one page uses:
 
-- the supply lists (`sup-...`) print on the laminated supply list;
-- the check-up lists (`li-...`) print in the booklet, on pages 12, 20 and 21.
+- `shared/supply-list.typ`: the supply lists, which print on the laminated supply list. Each block
+  (`#let food = [` … `]`) is a section: its heading (`== Food`), then one `- ` line per item. Words in
+  `_italics_` at the end of a line say how long it keeps.
+- `shared/check-ups.typ`: the check-up lists, which print in the booklet (pages 12, 20 and 21). One block
+  per list, one `- ` line per thing to tick off.
+- `shared/text.toml`: the text the booklet shares with the website (the intro, the three questions, how
+  to use it, the contents, the Vermont numbers, VT-Alert, the credit) and the lines under the supply
+  list's title. Plain words between quotes; `*stars*` around words make them bold, and that is the only
+  markup. On the website a web address in it becomes a link by itself.
 
-In a supply item the `<span>` is the item and the optional `<em>` is how long it keeps. The sheets are laid
-out in `templates/sheet.html`.
+To add an item, add a line. The sheets are laid out in `pages/supply-*.typ`, which name the blocks.
 
 ## Edit
 
-Each page is a named block in `templates/interior.html` or `templates/cover.html`. Plain HTML, styled by
-`templates/style.css`.
+Every page is its own file in `pages/`, written in Typst markup: plain text, with `*bold*`, `_italics_`,
+`== A heading` and `- a list line`, plus a short named piece for each thing a form needs. No HTML or CSS.
+Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
 
-- Page order is the `interior-order` line at the top of `interior.html`. The count must be a multiple of 4.
-- A fill-in row is `<div class="f"><span>Label</span><i></i></div>`. Each `<i>` is a write-in line;
-  classes `xs`, `s`, `m`, `l` give it a fixed width. `<b class="cb"></b>` is a checkbox.
-- `{{pg "water"}}` prints that page's number, so cross references survive reordering.
+    #title[Water][Most Vermont wells need electricity. No power, no water.]
+
+    #row[The main water shutoff is #blank]
+    #row[Well and pump service #blank phone #blank-long]
+    #options[Does it need electricity? #cb[yes] #cb[no, it is gravity-fed]]
+
+    == How much to store for two weeks
+    #note[*One gallon a person a day is the bare minimum.* Plan on 2 if you can.]
+
+    #tip[The bathtub math][Say the tub holds 50 gallons and four people live here.]
+
+- Page order is `pages/order.txt`, one file name per line. The count must be a multiple of 4.
+- `#title[Title][The line under it]` makes the page's title block, with its number.
+- `#row[…]` is one row of a form, on one line. `#blank` is a line to write on that stretches to fill
+  the row; `#blank-tiny`, `#blank-short`, `#blank-medium` and `#blank-long` are fixed widths.
+  `#cb[yes]` is a tick box and the words that go with it (`#cb[]` for a box alone). `#gap` adds a little
+  room between two parts. `#bigrow[…]` is the bold row for arithmetic.
+  `#stretch` is empty room that takes whatever the row has left, so what follows it ends at the right.
+  `#leader` draws a thin line at mid-height from a name to what follows it (`Fire department #leader phone
+  #blank-long`): it ties the two together without looking like a place to write.
+- `#options[…]` is a row of choices, which wraps like a sentence when it is long; each tick box keeps its
+  words with it.
+- `#pg("water")` prints that page's number, so cross references survive reordering.
 - Boxes all share one build, a tinted panel with a bar down the left, and differ only in colour:
-  `<div class="tip">` (green, a note), `<div class="warn">` (orange, a danger), and
-  `<div class="tw"><b>For two weeks</b><span>...</span></div>` (blue, the recurring two-week note).
-  `<div class="calc">` sets a line of worked arithmetic.
-  Use a box for a note that sits beside something the reader fills in. Advice that stands on its own is
-  set as a section instead (next line).
-- A section of plain advice is `<section><h2>Heading</h2><ul class="y">...</ul></section>`. Each `<li>`
-  gets a green tick. For a list of things never to do, put `class="dng"` on the `<h2>` (orange heading)
-  and `class="no"` on every `<li>` in it (orange cross). Keep the two together, so that orange always
-  means "never": a section is all ticks under a green heading or all crosses under an orange one.
-  `<small>` inside an `<h2>` sets a short note at the right end of its rule. The `<section>` keeps a
-  heading with its list when spare room is shared out. Page 5 is built this way, and so is "What to
-  stock" on the Food page.
-- A blank tick-box row for the household's own item is `<div class="f own"><b class="cb"></b><i></i></div>`.
-- A heading the household finishes itself is `<h3 class="fill"><span>Every</span><i></i></h3>`; put blank
-  tick-box rows under it. Page 20 has two.
-- Spare room on a page is shared out between its rows automatically. To pack a page from the top instead,
-  put `<div class="grow"></div>` where the slack should go.
-- Wrap a phone number in running text in `<span class="nb">` so it never breaks across two lines.
-- Type size for the whole booklet is one number: `--kk` at the top of `style.css`. 1 is 10 pt body type,
-  1.1 is 11 pt (the current setting). Every text size in the booklet scales with it; write-in rows, page
-  numbers and page titles do not. Raise it and the build tells you which pages no longer fit.
+  `#tip[Title][…]` (green, a note), `#warn[Title][…]` (orange, a danger) and `#two-weeks[…]` (blue, the
+  recurring two-week note). Inside a box, `#sum[… #answer[56 gallons]]` sets a line of worked arithmetic.
+  Use a box for a note that sits beside something the reader fills in.
+- Advice that stands on its own is a heading and a list: `== Always`, then `- ` lines. Each line gets a
+  green tick. For a list of things never to do, wrap the heading and its lines in `#never[…]`: orange
+  heading, an orange cross on every line. Orange always means "never". `#never(aside: [a short note])[…]`
+  sets the note at the right end of the heading's rule.
+- `#section[…]` around a heading and the lines under it keeps them together: the page's spare room goes
+  around the section, not between the heading and its list.
+- `#checklist[…]` turns `- ` lines into tick boxes; `#checklist(check-ups.every-fall)` prints a list from
+  `shared/check-ups.typ`. `#own-rows(3)` adds blank tick-box rows for the household's own items, and
+  `#fill-heading[Every]` is a heading the household finishes itself.
+- `#form-table(columns: …, header: …, …)` is a table with write-in cells; `blank-rows: 4` adds empty rows.
+  A cell written `tick` is a tick box in the middle of the cell.
+  The first column's heading sits at its left, the last one's at its right, and any between are centred;
+  `centred[Page]` centres a heading wherever its column is.
+- `#cols[…][…]` sets two columns (`=== ` lines head them; `- ` lines are tick boxes). `#steps(6)` is
+  numbered lines to write on. `#note[…]` is a line of smaller text. `#contact[Name][Number][…]` is an
+  entry on the Who to call page.
+- `#kit[…]` and `#home-only[…]` are words for the printed kit or the home-print edition only.
+- Spare room on a page is shared out between its parts automatically. To send it all to one place
+  instead, put `#grow` there.
+- Phone numbers never break across two lines; nothing needs marking.
+- Two characters need a backslash in front of them to print as themselves: `\@` and `\$` (as in
+  `info\@knowyoursystems.org` and `\$200`). A line that starts with `//` is a note to editors and does
+  not print.
+- The fonts hold Latin letters, figures and common signs (½ × ÷ ° ·). The build fails on a character
+  they lack, naming the character and, in a page file, its line.
+- Type size for the booklet is one number: `body-size` in `typst/page.typ` (11 pt now). Every text size
+  written in `em` in `typst/kit.typ` scales with it; write-in rows, page numbers and page titles do not.
+  Raise it and the build tells you which pages no longer fit.
 
-The build measures every page in Chrome and **fails if anything is too tall for its page or a row runs off
-the side**, naming the page. It also prints how much spare room each page has.
+A mistake in a page file stops the build with the file, the line and what is wrong. The build measures
+every page and **fails if anything is too tall for its page or a row runs off the side**, naming the page.
+
+The kit is built from what Typst documents: show and set rules, boxes, blocks and grids. Nothing reads a
+page's content apart, so a page is laid out as Typst lays out any document. One rule holds it together:
+between a page's own parts the space is a share of the page's spare room, and every block the kit makes
+(`blk`) sets that back to nothing inside itself. A new piece in the kit should be built from `blk` or
+`part`, never a bare `block`, or it will take the page's spare room for itself and push what follows off
+the page. The build checks for that: two marks at the end of each page are a share of its spare room
+apart, and if they land on the same spot the build fails, naming the page. (The front cover gives all
+its spare room to one place with `#grow`, so it has no shares to check.)
 
 ## Pieces
 
-    main.go            the generator
+    pages/             every page, one file each, and order.txt
+    shared/            text the website shares with the booklet (text.toml), and every list
+    typst/kit.typ      everything a page can use, and the look of all of it
+    typst/page.typ     turns a page file into a finished page, and measures it
+    typst/pages.typ    sets the pages: one by one, or imposed on the printer's sheets
+    typst/stitch.typ   places finished pages into the proof and the home-print workbook
+    typst/content.typ  what is being built, the page order and the shared text
+    main.go            the generator: runs Typst and Ghostscript, checks fit and toner
+    serve.go           kys serve: the site on this computer, rebuilt on save
+    shared.go          reads the shared text for the website
     site.go            the website writer
-    templates/         page content (interior, cover, the two sheets, shared lists, the website) and stylesheets
-    assets/fonts/      Atkinson Hyperlegible (text) and Barlow Condensed (headings), both SIL Open Font License
-    assets/*.png       cover illustration, prepared for print
-    art/               the source illustration and prep_art.py, which makes the two PNGs in assets/
+    checks.go          the visual diff, the link check and the facts checklist
+    templates/         the website's pages and stylesheet
+    assets/fonts/      Atkinson Hyperlegible (text) and Barlow Condensed (headings), both SIL Open Font License:
+                       one set of .ttf files (the Latin subsets), for the print and the website alike
+    assets/*.png       the illustrations
+    assets/groundhog-cover-cmyk.jpg  the cover drawing as black toner alone, for the cover the team prints from
+    art/               the source illustration and prep_art.py, which makes the pictures in assets/
+    Dockerfile         the one image everything is built with; ./kys runs it, ./image-tag names it
+    AGENTS.md          what an AI coding assistant, or a new contributor, should know before changing anything
 
 The cover illustration is from a photograph by James McGuire. To swap it, replace
 `art/groundhog-source.png` (black ink on a transparent or white background) and run
@@ -203,9 +326,9 @@ The cover illustration is from a photograph by James McGuire. To swap it, replac
 
 ## License
 
-The generator is MIT-licensed (`LICENSE`): the Go code, the scripts, the Dockerfiles, the workflows, the
-stylesheets and the template markup.
+The generator is MIT-licensed (`LICENSE`): the Go code, the Typst code in `typst/`, the scripts, the
+Dockerfiles, the workflows, and the website's stylesheet and template markup.
 
-The workbook and the supply list themselves are not: their wording (in `templates/`), the cover
+The workbook and the supply list themselves are not: their wording (in `pages/` and `shared/`), the cover
 illustration and its source photograph (`assets/`, `art/`) and the PDFs built from them belong to their
 authors. The fonts in `assets/fonts/` carry their own SIL Open Font License.
