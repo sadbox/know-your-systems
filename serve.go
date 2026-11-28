@@ -57,11 +57,11 @@ func (b *builder) serve(addr, dir string, build func() error) error {
 				// An editor may write a file in several steps: wait until it has stopped changing.
 				for {
 					time.Sleep(200 * time.Millisecond)
-					if again := stamp(); again == now {
+					again := stamp()
+					if again == now {
 						break
-					} else {
-						now = again
 					}
+					now = again
 				}
 				last = now
 				rebuild()

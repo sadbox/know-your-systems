@@ -13,7 +13,7 @@ Commission (TRORC). Written by James McGuire, Brenda Field, Ari Lattanzi and Bra
     ./build                           # the PDFs to ./out and the website to ./site
     ./kys serve                       # the same, at http://localhost:8080, rebuilt whenever you save a file
 
-Needs Docker, and nothing else. Both run one image, `ghcr.io/sadbox/know-your-systems` (the `Dockerfile`:
+Needs Docker and git, and nothing else. Both run one image, `ghcr.io/sadbox/know-your-systems` (the `Dockerfile`:
 the generator, Typst and Ghostscript), on this checkout, exactly as CI and the website's deploy do.
 Arguments pass through, e.g. `./build -edition "March 2027"`.
 
@@ -37,10 +37,12 @@ The pages are written in [Typst](https://typst.app) markup. Typst sets them from
 `assets/fonts` and nothing else on the machine, so a page that fits here fits everywhere. The PDFs carry
 the commit's date, not the build's, so building a commit twice gives the same files.
 
-The image is public and tagged from what goes into it (`./image-tag`: the Typst version and a hash of the
+The image is tagged from what goes into it (`./image-tag`: the Typst version and a hash of the
 `Dockerfile` and the generator's source), so `./kys` always runs the generator that matches the checkout.
-It pulls that tag from GHCR; if it is not published, because the `Dockerfile` or the Go code has changed
-here, it builds the image from the checkout instead. `.github/workflows/image.yaml` publishes it on merge.
+It pulls that tag from GHCR; if it is not there, because the `Dockerfile` or the Go code has changed here
+or the package is not public, it builds the image from the checkout instead, which takes a minute the
+first time. `.github/workflows/image.yaml` publishes it on merge. The GHCR package has to be set to
+public once, by hand, after its first publish.
 
 To update Typst: move the `typst` image's version and digest in the `Dockerfile` (Dependabot proposes it).
 CI builds the workbook with the new image and the visual diff shows what it changed. Ghostscript and
