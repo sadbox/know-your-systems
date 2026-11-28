@@ -47,6 +47,11 @@ main{padding-bottom:3rem}
 .btn.small{min-height:40px;font-size:1rem;padding:.4rem .8rem}
 
 /* ---------- cover ---------- */
+/* Safari 26 ignores theme-color and tints its bars from the body background, so the home
+   page's body is cover stock and its main is paper. */
+.home{background:var(--stock)}
+.home main{background:var(--paper);padding-bottom:5rem}   /* the room above the footer is main's own here, so it is paper */
+.home .site-foot{margin-top:0}
 .cover{background:var(--stock);color:#000}
 .cover-grid{display:grid;gap:1.25rem;padding-top:1.5rem}
 .made{margin:0;border-top:4px solid #000;padding-top:.6rem}
@@ -140,6 +145,7 @@ ol.how li{margin:.5rem 0}
 /* ---------- printing a page of the site (the PDFs are the real print versions) ---------- */
 @media print{
   body{font-size:11pt}
+  .home{background:var(--paper)}   /* the cover-stock body is for the browser's bars; on paper, blank stays blank */
   .cta,.free,.btn,.site-foot .bar{display:none!important}
   .cover,.bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   a{color:inherit;text-decoration:none}
