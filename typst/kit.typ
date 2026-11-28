@@ -155,6 +155,7 @@
 #let blank-medium = rule-box(.95in)
 #let blank-long = rule-box(1.35in)
 #let gap = h(.06in)                                   // a little extra room between two parts of a row
+#let stretch = h(1fr)                                 // all the room a row has left: what follows it ends at the right
 // A thin line at the middle of the type's height, from the words before it to what comes after:
 // it ties a name to its blank across the row, and does not look like a place to write.
 #let leader = box(width: 1fr, height: 1em, baseline: .2em, inset: (bottom: .2em + .26em), align(bottom, line(length: 100%, stroke: lines.rule)))

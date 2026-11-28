@@ -14,7 +14,7 @@
 #row[Emergency Management Director #leader phone #blank-long]
 #row[Fire department #leader phone #blank-long]
 #row[Ambulance or rescue squad #leader phone #blank-long]
-#row[Police: #cb[State Police] #cb[sheriff] #cb[town] #gap phone #blank]
+#row[Police: #cb[State Police] #cb[sheriff] #cb[town] #stretch phone #blank-long]
 #row[Road crew: washouts, trees down #leader phone #blank-long]
 
 == Where the town posts news
