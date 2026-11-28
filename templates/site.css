@@ -35,7 +35,7 @@ h2::after{content:"";flex:1;border-top:1px solid var(--green2)}
 h3{font:700 1.25rem/1.15 var(--head);text-transform:uppercase;letter-spacing:.05em;color:var(--green);margin:1rem 0 .35rem}
 .n{color:#2c2c2c;font-size:1rem}
 .block{padding-top:2.6rem}
-main{padding-bottom:5rem}
+main{padding-bottom:3rem}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;gap:.5rem;min-height:48px;padding:.6rem 1.1rem;border:2px solid var(--green);border-radius:3px;background:var(--green);color:#fff;
@@ -50,7 +50,8 @@ main{padding-bottom:5rem}
 /* Safari 26 ignores theme-color and tints its bars from the body background, so the home
    page's body is cover stock and its main is paper. */
 .home{background:var(--stock)}
-.home main{background:var(--paper)}
+.home main{background:var(--paper);padding-bottom:5rem}   /* the room above the footer is main's own here, so it is paper */
+.home .site-foot{margin-top:0}
 .cover{background:var(--stock);color:#000}
 .cover-grid{display:grid;gap:1.25rem;padding-top:1.5rem}
 .made{margin:0;border-top:4px solid #000;padding-top:.6rem}
@@ -120,7 +121,7 @@ ol.how li{margin:.5rem 0}
 .card .btn{margin-top:auto}
 
 /* ---------- footer ---------- */
-.site-foot{background:var(--sand);border-top:1px solid #e2d9c3}
+.site-foot{background:var(--sand);border-top:1px solid #e2d9c3;margin-top:2rem}
 .site-foot .wrap{padding-top:1.5rem;padding-bottom:1.5rem}
 .site-foot p{margin:.4rem 0;max-width:48rem}
 .site-foot .fine{font-size:.95rem;color:#2c2c2c}
