@@ -14,7 +14,8 @@
 // thin lines. So type is all one ink, set apart by size and italics, and a light line is a thin
 // one (lines, below).
 //
-// Black is written one of two ways (--input black=toner|screen):
+// Every edition has the same colours, and its black is full black. Only how black is written
+// differs (--input black=toner|screen):
 //   toner   for the files the team prints from: black toner and nothing else, so type and rules
 //           print solid and take no colour toner.
 //   screen  for the files people read on a screen or print at home (the proof and the home-print
@@ -34,7 +35,7 @@
   (ink: black, green: black, green2: black, orange: black, blue: black,
    gtint: none, otint: none, btint: none, sand: none, paper: paper)
 } else {
-  accents + (ink: if toner-black { black } else { rgb("#1b1b1b") }, paper: paper)
+  accents + (ink: black, paper: paper)
 }
 // Lines, all solid: one to write on, and a rule that only divides. Each is a whole number of a
 // 600 dpi printer's dots (.12 pt), so every one prints at the same width. The cover's stock is

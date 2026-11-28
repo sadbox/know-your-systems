@@ -77,7 +77,7 @@ That split comes from test prints on the team's laser printer over AirPrint (Nov
 colours written as fixed toner amounts too, they came out dark and the orange brown: the amounts were a
 formula's, not that printer's, and the print path gives no say in how the printer converts them. Left as
 screen colours, the printer converts them as it is built to. Black written as toner printed blacker than
-the screen files' dark grey, so it stayed.
+the dark grey the screen files then used, so it stayed, and every edition's type is now full black.
 
 The palette is one table at the top of `typst/kit.typ`.
 
