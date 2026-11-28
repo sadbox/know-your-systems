@@ -18,7 +18,7 @@
 {{end}}
 
 {{define "site-share-tags"}}
-<meta name="description" content="A free workbook and supply list from central Vermont emergency managers for getting a household through a two-week power outage. Ask us for a printed copy, or print it at home.">
+<meta name="description" content="A workbook and supply list from central Vermont emergency managers for getting a household through a two-week power outage. Ask us for a printed copy, or download it free and print it at home.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Emergency Preparedness Workbook: Surviving a Two-Week Power Outage">
 <meta property="og:description" content="Know your power, water, heat and food before the lights go out. Ask us for a printed copy, or print it at home.">
@@ -59,8 +59,9 @@
       <div class="cta">
         <a class="btn" href="#copy">Get a printed copy</a>
         <a class="btn alt" href="#print">Print it yourself</a>
+        <a class="btn alt" href="#make">Print booklets for your town</a>
       </div>
-      <p class="free">Free. A website is no help with the power and the internet out, so get it on paper now.</p>
+      <p class="free">Free to download and print at home. A website is no help with the power and the internet out, so get it on paper now.</p>
     </div>
     <div class="art"><img src="assets/groundhog-cover.png" width="2048" height="1918" alt="A woodchuck standing up in a meadow"></div>
   </div>
@@ -111,6 +112,18 @@
   <p class="n">Keep the printed copy where everyone can find it: in your outage bucket, a kitchen drawer, or with the flashlights.</p>
 </section>
 
+<section class="wrap block" id="make">
+  <h2>Print booklets for your town</h2>
+  <div class="contact towns">
+    <p class="lede">Handing out copies at town meeting, the fire station or the food shelf? Print the real thing: a stapled booklet and a laminated supply list.</p>
+    <p>The print kit has every file we print from, the paper and tools we use, and each step: printing, folding, stapling, trimming and laminating.</p>
+    <a class="btn" href="{{.KitPath}}/">Open the print kit</a>
+    <p class="n">Questions about printing a batch? <a href="mailto:info@knowyoursystems.org?subject=Printing%20booklets">Email us</a>.</p>
+    {{/* Any invitation to change the wording waits for the CC BY-SA license (-cc-by-sa). */}}
+    {{if ccbysa}}<p class="n">Want different wording for your town? <a href="{{.KitPath}}/#edit">Make your own edition</a>. {{stars (index .Shared "share-alike").text}}</p>{{end}}
+  </div>
+</section>
+
 <section class="wrap block">
   <h2>How to use this workbook</h2>
   <ol class="how">{{range (index .Shared "how-to-use").steps}}
@@ -135,20 +148,13 @@
   <p class="n">{{stars (index .Shared "vt-alert").text}}</p>
 </section>
 
-<section class="wrap block" id="make">
-  <h2>Make copies for your town</h2>
-  <p>Want to print a batch for your town{{if ccbysa}}, or adapt it{{end}}? The <a href="{{.KitPath}}/">print kit</a> has every file we print from, the paper we use, and how we fold and staple the booklet and laminate the supply list.</p>
-  {{if ccbysa}}<p class="n">{{stars (index .Shared "share-alike").text}}</p>{{end}}
-  {{/* The source and any invitation to change the wording wait for the CC BY-SA license (-cc-by-sa). */}}
-  {{if ccbysa}}<p class="n">The workbook is built from source on GitHub: <a href="{{.Repo}}">{{.RepoName}}</a>. Clone it to change the wording for your town and build your own PDFs.</p>{{end}}
-</section>
 </main>
 {{template "site-foot" .}}
 {{end}}
 
 
 {{/* The print kit: every print file, the paper and tools we use, and how we print and bind it.
-      Linked from the landing page ("Make copies for your town"). Written to <site>/<kitPath>/ (site.go). */}}
+      Linked from the landing page ("Print booklets for your town"). Written to <site>/<kitPath>/ (site.go). */}}
 {{define "kit-card"}}<article class="card">
   <h3>{{.T}}</h3>
   <p class="facts">{{.D.Pages}} {{.Unit}} · PDF, {{.D.Size}}</p>
@@ -174,7 +180,7 @@
 <main class="wrap">
   <p class="lede">Everything we print, and how we print, fold and staple it. Use it to make copies for your town.</p>
   {{if ccbysa}}<p class="n">{{stars (index .Shared "share-alike").text}}</p>{{end}}
-  {{if ccbysa}}<p class="n">The PDFs are built from source: <a href="{{.Repo}}">{{.RepoName}}</a> on GitHub. Clone it to change the wording for your town and build your own; its README explains how.</p>{{end}}
+  {{if ccbysa}}<p class="n">Want different wording for your town, or to help fix ours? <a href="#edit">Make your own edition</a>.</p>{{end}}
   <p class="build">{{.Edition}} edition{{if .Commit}} · built from {{if and ccbysa (commitURL .Commit)}}<a href="{{.Repo}}/commit/{{.Commit}}"><code>{{.Commit}}</code></a>{{else}}<code>{{.Commit}}</code>{{end}}{{end}} on {{.Built}}</p>
 
   <section class="block">
@@ -238,6 +244,24 @@
       {{template "kit-card" (kit "Supply list, letter size" .Supply "pages" "<p>Worded for pencil on plain paper.</p>")}}
     </div>
   </section>
+  {{/* How to change the workbook: only once it is licensed for that (-cc-by-sa). */}}
+  {{if ccbysa}}<section class="block" id="edit">
+    <h2>Make your own edition</h2>
+    <p class="lede">Change the wording for your town, or help us fix ours. Every page is a plain text file of words. The design lives somewhere else, so you can change what a page says without touching how it looks.</p>
+    <p class="n">{{stars (index .Shared "share-alike").text}}</p>
+    <dl class="kit-list">
+      <dt>Tell us</dt>
+      <dd>Found a mistake, a phone number that changed, or advice that doesn’t fit where you live? <a href="mailto:info@knowyoursystems.org?subject=A%20change%20to%20the%20workbook">Email us</a> and we’ll change it.</dd>
+      <dt>Change a page on GitHub</dt>
+      <dd>The source is at <a href="{{.Repo}}">{{.RepoName}}</a>. Each page of the booklet is one file in <a href="{{.Repo}}/tree/main/pages"><code>pages/</code></a>. Open the file, choose the pencil, change the words and propose the change. Every proposal is built for you, and the build says which page it is if your words no longer fit.</dd>
+      <dt>Build your own</dt>
+      <dd>You need <a href="https://www.docker.com/">Docker</a> and git, and nothing else. Clone the repository and run <code>./kys serve</code>: it shows the website and every PDF at <code>localhost:8080</code>, and builds them again each time you save a file. <code>./build</code> writes the finished files. The <a href="{{.Repo}}#readme">README</a> lists every piece a page can use.</dd>
+      <dt>What to change for another town</dt>
+      <dd>The Vermont phone numbers and the credit are in <code>shared/text.toml</code>. The front and back covers are <code>pages/front-cover.typ</code> and <code>pages/back-cover.typ</code>. The edition’s name is the <code>EDITION</code> file.</dd>
+      <dt>With an AI assistant</dt>
+      <dd>The repository has an <a href="{{.Repo}}/blob/main/AGENTS.md"><code>AGENTS.md</code></a>, which tells a coding assistant how the pages are written and how to check its work. Ask it for the change in plain words.</dd>
+    </dl>
+  </section>{{end}}
 </main>
 {{template "site-foot" .}}
 {{end}}

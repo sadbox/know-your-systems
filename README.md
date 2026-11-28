@@ -318,6 +318,7 @@ its spare room to one place with `#grow`, so it has no shares to check.)
     assets/groundhog-cover-cmyk.jpg  the cover drawing as black toner alone, for the cover the team prints from
     art/               the source illustration and prep_art.py, which makes the pictures in assets/
     Dockerfile         the one image everything is built with; ./kys runs it, ./image-tag names it
+    AGENTS.md          what an AI coding assistant, or a new contributor, should know before changing anything
 
 The cover illustration is from a photograph by James McGuire. To swap it, replace
 `art/groundhog-source.png` (black ink on a transparent or white background) and run
