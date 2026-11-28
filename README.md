@@ -39,10 +39,9 @@ the commit's date, not the build's, so building a commit twice gives the same fi
 
 The image is tagged from what goes into it (`./image-tag`: the Typst version and a hash of the
 `Dockerfile` and the generator's source), so `./kys` always runs the generator that matches the checkout.
-It pulls that tag from GHCR; if it is not there, because the `Dockerfile` or the Go code has changed here
-or the package is not public, it builds the image from the checkout instead, which takes a minute the
-first time. `.github/workflows/image.yaml` publishes it on merge. The GHCR package has to be set to
-public once, by hand, after its first publish.
+It pulls that tag from GHCR, which needs no login: the package is public. If the tag is not there,
+because the `Dockerfile` or the Go code has changed here, it builds the image from the checkout instead,
+which takes a minute the first time. `.github/workflows/image.yaml` publishes it on merge.
 
 To update Typst: move the `typst` image's version and digest in the `Dockerfile`. Dependabot proposes it in a
 pull request of its own, which a person merges after reading its visual diff.
