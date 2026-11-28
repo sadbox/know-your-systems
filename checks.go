@@ -9,9 +9,7 @@ package main
 //	            to re-verify before the fall reprint (checks.yaml, each September)
 
 import (
-	"bufio"
 	"fmt"
-	"html"
 	"image"
 	"image/color"
 	"image/draw"
@@ -187,10 +185,9 @@ func sameColor(a, b color.Color) bool {
 // address after "@" is an email address and is left out.
 var webRE = regexp.MustCompile(`(?i)(?:^|[^@\w.-])((?:[a-z0-9-]+\.)+(?:gov|org|com)(?:/[a-z0-9/_.-]*[a-z0-9/])?)`)
 
-// printedAddresses returns every web address in the print templates (not the website's own), each
-// once, in order.
-func printedAddresses(tplDir string) ([]string, error) {
-	files, err := printTemplates(tplDir)
+// printedAddresses returns every web address in the print's sources, each once, in order.
+func printedAddresses() ([]string, error) {
+	files, err := printSources()
 	if err != nil {
 		return nil, err
 	}
@@ -201,37 +198,79 @@ func printedAddresses(tplDir string) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		for _, m := range webRE.FindAllStringSubmatch(string(b), -1) {
-			if u := strings.ToLower(m[1]); !seen[u] && !strings.HasPrefix(u, "www.w3.org") {
-				seen[u] = true
-				out = append(out, m[1])
+		for _, line := range strings.Split(string(b), "\n") {
+			text, ok := printedText(line)
+			if !ok {
+				continue
+			}
+			for _, m := range webRE.FindAllStringSubmatch(text, -1) {
+				if u := strings.ToLower(m[1]); !seen[u] {
+					seen[u] = true
+					out = append(out, m[1])
+				}
 			}
 		}
 	}
 	return out, nil
 }
 
-// printTemplates is every template that prints (all but the website's).
-func printTemplates(tplDir string) ([]string, error) {
-	all, err := filepath.Glob(filepath.Join(tplDir, "*.html"))
+// printSources is every file whose words print, in the order they print: the booklet's pages
+// (pages/order.txt lists the inside ones), the supply sheets, then the text and lists they share.
+func printSources() ([]string, error) {
+	order, err := os.ReadFile("pages/order.txt")
+	if err != nil {
+		return nil, fmt.Errorf("%w (run this from the checkout)", err)
+	}
+	pages := []string{"front-cover", "know-your-town"}
+	for _, line := range strings.Split(string(order), "\n") {
+		if line = strings.TrimSpace(line); line != "" && !strings.HasPrefix(line, "#") {
+			pages = append(pages, line)
+		}
+	}
+	pages = append(pages, "home-map", "back-cover", "supply-1-front", "supply-1-back", "supply-2-front", "supply-2-back")
+	var out []string
+	for _, p := range pages {
+		out = append(out, filepath.Join("pages", p+".typ"))
+	}
+	shared, err := filepath.Glob("shared/*.typ")
 	if err != nil {
 		return nil, err
 	}
-	var out []string
-	for _, f := range all {
-		if filepath.Base(f) != "site.html" {
-			out = append(out, f)
-		}
+	sort.Strings(shared)
+	return append(out, shared...), nil
+}
+
+var (
+	callRE  = regexp.MustCompile(`#[a-z][a-z0-9-]*(\("[^"]*"\)|\([^)]*\))?`) // #row, #blank-short, #pg("water"), #link("https://…")
+	linkRE  = regexp.MustCompile(`#link\("([^"]*)"\)`)
+	markRE  = regexp.MustCompile(`[\[\]*_~]|\\ `)
+	leadRE  = regexp.MustCompile(`^(=+|[-+/])\s+`)
+	spaceRE = regexp.MustCompile(`\s+([.,;:!?)])`)
+)
+
+// printedText is one source line as it prints: its words, with the markup taken out. It reports
+// false for a line that prints nothing (a comment, the import, a blank line).
+func printedText(line string) (string, bool) {
+	line = strings.TrimSpace(line)
+	if line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "#import") {
+		return "", false
 	}
-	return out, nil
+	line = linkRE.ReplaceAllString(line, " ") // a link prints its words, which follow in brackets
+	line = callRE.ReplaceAllString(line, " ")
+	line = leadRE.ReplaceAllString(line, "")
+	line = strings.ReplaceAll(line, `\@`, "@")
+	line = markRE.ReplaceAllString(line, " ")
+	text := spaceRE.ReplaceAllString(strings.Join(strings.Fields(line), " "), "$1")
+	text = strings.ReplaceAll(text, "( ", "(")
+	return text, text != ""
 }
 
 // checkLinks fetches every printed web address over https, as a browser would first. A site that
 // answers 401, 403 or 429 is up but turns automated checks away, and one that answers only over
 // http is still reached by a browser that falls back to it: both are warnings. Anything else at
 // 400 or above, or no answer after a retry, fails.
-func checkLinks(tplDir string) error {
-	addrs, err := printedAddresses(tplDir)
+func checkLinks() error {
+	addrs, err := printedAddresses()
 	if err != nil {
 		return err
 	}
@@ -287,24 +326,31 @@ func fetch(c *http.Client, url string) (int, error) {
 // ---------- -facts ----------
 
 var (
-	phoneRE  = regexp.MustCompile(`\b(?:\d{3}-\d{3}-\d{4}|\d-\d-\d)\b`)
-	defineRE = regexp.MustCompile(`{{\s*define\s+"([^"]+)"\s*}}`)
-	h1RE     = regexp.MustCompile(`(?s)<h1>(.*?)</h1>`)
-	tagRE    = regexp.MustCompile(`<[^>]*>|{{[^}]*}}`)
-	spaceRE  = regexp.MustCompile(`\s+([.,;:!?)])`)
+	phoneRE = regexp.MustCompile(`\b(?:\d{3}-\d{3}-\d{4}|\d-\d-\d)\b`)
+	titleRE = regexp.MustCompile(`^= (.+)$`)
 
-	// blockTitles names the shared blocks, which have no <h1> of their own, by where they print.
-	blockTitles = map[string]string{
-		"vt-numbers": "Back cover: Vermont numbers",
-		"vt-alert":   "Back cover: VT-Alert",
-		"c4":         "Back cover",
+	// sourceTitles names the files that have no "= Title" line of their own, by where they print.
+	sourceTitles = map[string]string{
+		"pages/start.typ":            "Page 1",
+		"pages/front-cover.typ":      "Front cover",
+		"pages/back-cover.typ":       "Back cover",
+		"pages/supply-1-front.typ":   "Supply list: sheet 1, front",
+		"pages/supply-1-back.typ":    "Supply list: sheet 1, back",
+		"pages/supply-2-front.typ":   "Supply list: sheet 2, front",
+		"pages/supply-2-back.typ":    "Supply list: sheet 2, back",
+		"shared/check-ups.typ":       "Check-up lists",
+		"shared/credit.typ":          "Back cover: the credit",
+		"shared/share-alike.typ":     "Back cover: the share-alike notice",
+		"shared/supply-list.typ":     "Supply list: the items",
+		"shared/vermont-numbers.typ": "Back cover: Vermont numbers",
+		"shared/vt-alert.typ":        "Website: VT-Alert",
 	}
 )
 
 // factsChecklist returns, as Markdown for a GitHub issue, every printed line that carries a phone
 // number or a web address, under the page it is on.
-func factsChecklist(tplDir, edition string) (string, error) {
-	files, err := printTemplates(tplDir)
+func factsChecklist(edition string) (string, error) {
+	files, err := printSources()
 	if err != nil {
 		return "", err
 	}
@@ -314,42 +360,34 @@ func factsChecklist(tplDir, edition string) (string, error) {
 	}
 	var sections []*section
 	for _, f := range files {
-		file, err := os.Open(f)
+		data, err := os.ReadFile(f)
 		if err != nil {
 			return "", err
 		}
-		var cur *section
-		sc := bufio.NewScanner(file)
-		sc.Buffer(make([]byte, 1<<20), 1<<20)
-		for sc.Scan() {
-			line := sc.Text()
-			if m := defineRE.FindStringSubmatch(line); m != nil {
-				cur = &section{title: m[1]}
-				if t, ok := blockTitles[m[1]]; ok {
-					cur.title = t
-				}
-				sections = append(sections, cur)
-			}
-			if m := h1RE.FindStringSubmatch(line); m != nil && cur != nil {
-				cur.title = strings.TrimSpace(html.UnescapeString(tagRE.ReplaceAllString(m[1], " ")))
-			}
-			text := spaceRE.ReplaceAllString(strings.Join(strings.Fields(html.UnescapeString(tagRE.ReplaceAllString(line, " "))), " "), "$1")
-			if cur == nil || text == "" || (!phoneRE.MatchString(text) && !webRE.MatchString(text)) {
+		cur := &section{title: f}
+		if t, ok := sourceTitles[filepath.ToSlash(f)]; ok {
+			cur.title = t
+		}
+		sections = append(sections, cur)
+		for _, line := range strings.Split(string(data), "\n") {
+			text, ok := printedText(line)
+			if !ok {
 				continue
 			}
-			cur.items = append(cur.items, text)
-		}
-		file.Close()
-		if err := sc.Err(); err != nil {
-			return "", err
+			if m := titleRE.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+				cur.title = text
+			}
+			if phoneRE.MatchString(text) || webRE.MatchString(text) {
+				cur.items = append(cur.items, text)
+			}
 		}
 	}
 
 	var b strings.Builder
-	fmt.Fprintf(&b, "Before the fall reprint, check every phone number and web address in the workbook and the supply list (%s edition). Call or open each one, and check that the words around it still hold: names, hours, rules, deadlines. Fix what changed in `templates/`, and tick each box as you go.\n\n", edition)
+	fmt.Fprintf(&b, "Before the fall reprint, check every phone number and web address in the workbook and the supply list (%s edition). Call or open each one, and check that the words around it still hold: names, hours, rules, deadlines. Fix what changed in `pages/` and `shared/`, and tick each box as you go.\n\n", edition)
 	b.WriteString("- [ ] `EDITION`: the new edition's month and year\n")
 	b.WriteString("- [ ] The monthly link check has been passing (Actions → checks)\n")
-	b.WriteString("- [ ] Chromium in the `Dockerfile`: move `SNAPSHOT` and `CHROMIUM` to a recent snapshot, and check the visual diff on that pull request\n\n")
+	b.WriteString("- [ ] Typst in `base/Dockerfile`: move it to a recent release (and `SNAPSHOT`, `GHOSTSCRIPT` and `POPPLER` to a recent snapshot), and check the visual diff on that pull request\n\n")
 	for _, s := range sections {
 		if len(s.items) == 0 {
 			continue
@@ -367,7 +405,7 @@ func factsChecklist(tplDir, edition string) (string, error) {
 }
 
 // runCheck runs the check a flag asked for, if any, and reports whether one ran.
-func runCheck(diffOld, diffOut, outDir, tplDir, edition string, links, facts bool) (bool, error) {
+func runCheck(diffOld, diffOut, outDir, edition string, links, facts bool) (bool, error) {
 	switch {
 	case diffOld != "":
 		summary, err := visualDiff(diffOld, outDir, diffOut)
@@ -376,9 +414,9 @@ func runCheck(diffOld, diffOut, outDir, tplDir, edition string, links, facts boo
 		}
 		return true, err
 	case links:
-		return true, checkLinks(tplDir)
+		return true, checkLinks()
 	case facts:
-		s, err := factsChecklist(tplDir, edition)
+		s, err := factsChecklist(edition)
 		if err == nil {
 			fmt.Print(s)
 		}

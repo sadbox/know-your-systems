@@ -2,7 +2,7 @@
 # Runs the generator in the pinned container (Dockerfile) on this checkout. Arguments go to it,
 # e.g. ./kys -links, ./kys -facts, ./kys -diff old-out. ./build is the usual way to build.
 #
-# The base image (base/Dockerfile: Debian, Chromium) is pulled from GHCR by its tag (base/tag).
+# The base image (base/Dockerfile: Debian, Typst, Ghostscript) is pulled from GHCR by its tag (base/tag).
 # It's public, so no login is needed. Pulling is the only way to get it, with one exception: a
 # change to base/Dockerfile isn't published until it's merged, so for that change alone build it
 # with KYS_BUILD_BASE=1 (the only step that reaches snapshot.debian.org). CI sets that only when a
@@ -22,4 +22,6 @@ MSG
 	exit 1
 fi
 docker build --quiet --build-arg "BASE=$base" --tag kys:local . >/dev/null
-exec docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/work" kys:local "$@"
+# SOURCE_DATE_EPOCH (./build sets it to the commit's time) dates the PDFs, so a commit builds the
+# same bytes every time.
+exec docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/work" --env SOURCE_DATE_EPOCH kys:local "$@"

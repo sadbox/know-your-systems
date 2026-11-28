@@ -5,4 +5,7 @@ set -eu
 cd "$(dirname "$0")"
 # The commit the files were built from, for the print-kit page ("-dirty": uncommitted changes).
 commit=$(git describe --always --dirty 2>/dev/null || echo unknown)
+# The PDFs carry the commit's date, not the build's, so the same commit builds the same files.
+SOURCE_DATE_EPOCH=$(git log -1 --format=%ct 2>/dev/null || date +%s)
+export SOURCE_DATE_EPOCH
 exec ./kys -site site -commit "$commit" "$@"

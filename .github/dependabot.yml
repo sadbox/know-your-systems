@@ -22,8 +22,8 @@ updates:
       docker:
         patterns: ["*"]
 
-  # The base image's Debian (base/Dockerfile). Chromium's version, poppler's
-  # and the snapshot date beside them move by hand.
+  # The base image's Typst and Debian (base/Dockerfile). Ghostscript's
+  # version, poppler's and the snapshot date beside them move by hand.
   - package-ecosystem: "docker"
     directory: "/base"
     schedule:
