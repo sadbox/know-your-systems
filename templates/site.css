@@ -145,6 +145,7 @@ ol.how li{margin:.5rem 0}
 /* ---------- printing a page of the site (the PDFs are the real print versions) ---------- */
 @media print{
   body{font-size:11pt}
+  .home{background:var(--paper)}   /* the cover-stock body is for the browser's bars; on paper, blank stays blank */
   .cta,.free,.btn,.site-foot .bar{display:none!important}
   .cover,.bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   a{color:inherit;text-decoration:none}
