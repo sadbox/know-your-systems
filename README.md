@@ -85,6 +85,8 @@ wraps a placed PDF page in screen colour.
   stay on one line is too wide for its place (a form row, a contents entry, a line of arithmetic, a
   cover line), naming the page. It also prints how much spare room each page has. A table cell with
   too many words wraps and makes its row taller, which counts toward the page's height.
+- **Spare room is shared, not swallowed:** every build fails if one part of a page has taken all of
+  the page's spare room for itself (see Edit, below).
 - **Every character prints:** the build fails on a character the fonts cannot draw, instead of printing
   an empty box. Typst checks this when asked for a PDF/A file, which it can only write in screen
   colour, so the check rides on the screen-colour run of every page (the same words as the print).
@@ -185,13 +187,12 @@ rule comes near a box. The `sup` line in `typst/kit.typ` sets the sizes:
 | `tick`, `dcol` | width kept for the tick box and for the date box | 0.32 in, 1.06 in |
 
 Every section ends with blank rows for the household's own items: the `blank:` number on its
-`#supply-section("Food", blank: 2)` line in `pages/supply-*.typ`.
+`#supply-section(supply-list.food, blank: 2)` line in `pages/supply-*.typ`.
 
-The list sides fill the sheet. Both columns run down to the footer, and the rows of a column share
-whatever room is left over, so rows end up a little taller than the minimum above and no blank band is
-left at the foot. The build still prints the real spare room for each side (it measures with the
-stretching switched off). When a side shows 0.5 in or more to spare, one more blank row will fit in its
-taller column; when the build says a side is too tall, take a blank row out.
+Every row is the same height on every side, so the date boxes line up across the sheets. The blank rows
+at the end of each section are what bring a side's two columns out even and close to the foot. The
+build prints the spare room for each side: when a side shows 0.5 in or more, one more blank row will fit
+in each column; when the build says a side is too tall, take a blank row out.
 
 Sections are placed so the columns come out even: fuel sits with food and water on sheet 1 (the things
 with a shelf life), and the vehicle kit sits under tools on sheet 2.
@@ -273,7 +274,10 @@ The kit is built from what Typst documents: show and set rules, boxes, blocks an
 page's content apart, so a page is laid out as Typst lays out any document. One rule holds it together:
 between a page's own parts the space is a share of the page's spare room, and every block the kit makes
 (`blk`) sets that back to nothing inside itself. A new piece in the kit should be built from `blk` or
-`part`, never a bare `block`, or it will take the page's spare room for itself.
+`part`, never a bare `block`, or it will take the page's spare room for itself and push what follows off
+the page. The build checks for that: two marks at the end of each page are a share of its spare room
+apart, and if they land on the same spot the build fails, naming the page. (The front cover gives all
+its spare room to one place with `#grow`, so it has no shares to check.)
 
 ## Pieces
 
@@ -291,7 +295,7 @@ between a page's own parts the space is a share of the page's spare room, and ev
     checks.go          the visual diff, the link check and the facts checklist
     templates/         the website's pages and stylesheet
     assets/fonts/      Atkinson Hyperlegible (text) and Barlow Condensed (headings), both SIL Open Font License:
-                       .ttf for the print (converted from the .woff2 files), .woff2 for the website
+                       one set of .ttf files (the Latin subsets), for the print and the website alike
     assets/*.png       cover illustration, for the screen
     assets/*-cmyk.jpg  the same, as toner amounts, for the files the team prints from
     art/               the source illustration and prep_art.py, which makes the pictures in assets/
