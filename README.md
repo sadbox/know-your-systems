@@ -262,6 +262,8 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
   `#fill-heading[Every]` is a heading the household finishes itself.
 - `#form-table(columns: …, header: …, …)` is a table with write-in cells; `blank-rows: 4` adds empty rows.
   A cell written `tick` is a tick box in the middle of the cell.
+  The first column's heading sits at its left, the last one's at its right, and any between are centred;
+  `centred[Page]` centres a heading wherever its column is.
 - `#cols[…][…]` sets two columns (`=== ` lines head them; `- ` lines are tick boxes). `#steps(6)` is
   numbered lines to write on. `#note[…]` is a line of smaller text. `#contact[Name][Number][…]` is an
   entry on the Who to call page.

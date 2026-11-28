@@ -206,7 +206,7 @@
 // ---------- tables with write-in cells ----------
 #let unit(body) = align(right + bottom, text(size: .86em, body) + h(3pt))     // a small label at the right of a cell
 #let pageno(n) = box(inset: (bottom: 1.5pt), bc(1.1em, weight: 800, fill: c.green, lh: 1, str(n)))
-#let centred(body) = box(width: 100%, align(center, body))
+#let centred(body) = grid.cell(align: center + horizon, body)     // a heading in the middle of its column, wherever the column is
 // A tick box alone in a cell, in the middle of it.
 #let tick = grid.cell(align: center + horizon, inset: 0pt, square(12pt, weight: 1pt, radius: 1.5pt))
 #let form-table(columns: (), header: (), blank-rows: 0, total: false, ..cells) = {
@@ -214,19 +214,24 @@
   let cells = cells.pos() + ([],) * (blank-rows * n)
   let rows = calc.quo(cells.len(), n)
   let cols = columns.enumerate().map(((i, w)) => if i > 0 and type(w) == length { w + .08in } else { w })
-  part(above: .03in, blk(width: 100%, stroke: (top: 1pt + c.green), grid(
+  part(above: .03in, blk(width: 100%, stroke: (top: 1pt + c.green), {
+   show grid.cell.where(y: 0): it => bc(.94em, tracking: .05em, fill: c.green, it)     // the headings
+   grid(
     columns: cols,   // a row is .245 in tall, and grows (never overlaps the next) if a cell wraps
-    align: (x, y) => if y == 0 { left + horizon } else if x == 0 { left + bottom } else { center + bottom },
-    inset: (x, y) => if y == 0 { (top: .03in, bottom: .02in, left: if x == 0 { 0pt } else { .03in }, right: .03in) }   // so two headings never touch
+    // The headings: the first at the left of its column, the last at the right, any between in
+    // the middle. Each keeps a little room from its neighbour, so two never touch.
+    align: (x, y) => if y == 0 { (if x == 0 { left } else if x == n - 1 { right } else { center }) + horizon } else if x == 0 { left + bottom } else { center + bottom },
+    inset: (x, y) => if y == 0 { (top: .03in, bottom: .02in, left: if x == 0 { 0pt } else { .03in }, right: if x == n - 1 { 0pt } else { .03in }) }
                      else { (bottom: if x == 0 { 1.6pt } else { 1pt }, left: if x == 0 { 0pt } else { .02in }, right: .02in) },
     stroke: (x, y) => (
       bottom: if total and y == rows { 1pt + c.green } else { lines.rule },
       left: if x > 0 and y > 0 { lines.rule }),
-    ..header.map(h => bc(.94em, tracking: .05em, fill: c.green, h)),
+    ..header,
     ..cells.enumerate().map(((i, x)) => {
       let x = if total and calc.quo(i, n) == rows - 1 { strong(x) } else { x }
       if calc.rem(i, n) == 0 { box(width: 0pt, height: .245in - 1.6pt, baseline: .2em) + x } else { x }
-    }))))
+    }))
+  }))
 }
 
 // ---------- columns ----------
