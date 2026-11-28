@@ -5,7 +5,7 @@
 == Where our people are
 #form-table(
   columns: (1.05in, auto, 1fr),
-  header: ([Who], [Where: school, daycare, work, care], [Phone]),
+  header: ([Who], [Where: school, daycare, work, etc.], [Phone]),
   blank-rows: 5,
 )
 #note[Ask each school and daycare about its pick-up plan.]
