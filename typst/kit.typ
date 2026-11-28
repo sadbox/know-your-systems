@@ -114,11 +114,11 @@
 // A list is written as "- " lines and set by Typst's own list. What mark each line gets depends
 // on where it is: a green tick on a page, a tick box in #checklist and in columns, an orange cross
 // in #never, a dot in a box. Each of these is a set of arguments for `set list(..)`.
-#let ticked = (marker: tick-mark(c.green2), indent: 0pt, body-indent: .07in, spacing: .06in + .28em)    // advice
-#let crossed = (marker: cross-mark(c.orange), indent: 0pt, body-indent: .09in, spacing: .06in + .28em)  // never
-#let boxed = (marker: box(baseline: 1pt, square(8.8pt)), indent: 0pt, body-indent: .063in, spacing: .048in + .22em)   // things to do
-#let dotted = (marker: [•], indent: 0pt, body-indent: .07in, spacing: .02in + .27em)
-#let stepped = (indent: 0pt, body-indent: .07in, spacing: .044in + .28em, number-align: start + top)    // numbered steps
+#let ticked = (marker: tick-mark(c.green2), indent: 0pt, body-indent: .07in, spacing: .03in + .28em)    // advice
+#let crossed = (marker: cross-mark(c.orange), indent: 0pt, body-indent: .09in, spacing: .03in + .28em)  // never
+#let boxed = (marker: box(baseline: 1pt, square(8.8pt)), indent: 0pt, body-indent: .063in, spacing: .024in + .22em)   // things to do
+#let dotted = (marker: [•], indent: 0pt, body-indent: .07in, spacing: .012in + .27em)
+#let stepped = (indent: 0pt, body-indent: .07in, spacing: .022in + .28em, number-align: start + top)    // numbered steps
 #let checklist(body) = part(above: .02in, below: .02in, { set list(..boxed); set par(leading: .22em); body })
 
 // ---------- headings ----------
@@ -145,8 +145,10 @@
 }))
 
 // ---------- things a page file writes ----------
-// A line to write on. #blank stretches to fill the row; the others are fixed widths.
-#let rule-box(w) = box(width: w, height: 0pt, baseline: .9pt, stroke: (bottom: lines.write))
+// A line to write on. #blank stretches to fill the row; the others are fixed widths. It is as tall
+// as a line of type, with its rule just under the baseline, so a row that holds nothing else
+// keeps the baseline of a row of words.
+#let rule-box(w) = box(width: w, height: 1em, baseline: .2em, inset: (bottom: .2em - .9pt), align(bottom, line(length: 100%, stroke: lines.write)))
 #let blank = rule-box(.22in) + rule-box(1fr)
 #let blank-tiny = rule-box(.34in)
 #let blank-short = rule-box(.52in)
@@ -156,19 +158,20 @@
 #let grow = v(1000fr) + place([#metadata(none)<grows>])   // (nearly) all of the page's spare room goes here
 #let kit(body) = if home { [] } else { body }         // words for the printed kit only
 #let home-only(body) = if home { body } else { [] }   // words for the home-print edition only
-#let note(body) = part(below: .025in, tx(.93em, lh: 1.25, body))
+#let note(body) = part(above: .025in, below: .025in, tx(.93em, lh: 1.25, body))
 #let para(body) = part(above: .02in, below: .02in, body)
 #let source(body) = tx(.88em, style: "italic", body)
 // A tick box and the words that go with it: #cb[yes]. They stay together when a row wraps.
 #let cb(body) = h(.07in, weak: true) + box({ box(baseline: 1.1pt, square(9.2pt)); if body != [] { h(2.6pt); body } }) + h(.07in, weak: true)
 
 // One row of a form, on one line: words, tick boxes (#cb[…]) and lines to write on (#blank).
+// What is in a row sits on the bottom of it.
 #let row-height = .262in      // a #row, and each line of #options
-#let row(big: false, height: row-height, body) = blk(width: 100%, height: height, layout(size => {
+#let row(big: false, height: row-height, body) = blk(width: 100%, height: height, align(bottom, layout(size => {
   let words = { set text(weight: 700, size: 11pt) if big; body }
   too-wide(words, size.width)
-  align(bottom, pad(bottom: 1.4pt, words))
-}))
+  pad(bottom: 1.4pt, words)
+})))
 #let bigrow = row.with(big: true)
 // A row of choices, which wraps like a sentence when it is long.
 #let options(body) = blk(width: 100%, inset: (bottom: 1.6pt), grid(columns: (0pt, 1fr), align: bottom, box(height: row-height - 1.6pt), {
@@ -177,8 +180,8 @@
 }))
 // Blank tick-box rows for the household's own items.
 #let own-rows(n, height: .27in) = range(n).map(_ => row(height: height)[#box(baseline: 1.6pt, square(10.4pt)) #blank]).join()
-// Numbered lines to write steps on.
-#let steps(n) = range(n).map(i => row[#box(width: .1in, bc(1em, fill: c.green, lh: 1, str(i + 1))) #blank]).join()
+// Numbered lines to write steps on: one part of the page, so its lines stay evenly together.
+#let steps(n) = part(range(n).map(i => row[#box(width: .1in, bc(1em, fill: c.green, lh: 1, str(i + 1))) #blank]).join())
 // A heading the household finishes itself: "Every ____".
 #let fill-heading(body) = v(.1in, weak: true) + blk(width: 100%, grid(columns: (auto, 1fr), column-gutter: .06in, align: bottom, h3(body), pad(bottom: 1.5pt, line(length: 100%, stroke: lines.write))))
 
@@ -193,7 +196,7 @@
       blk(below: if big-boxes { .04in } else { .02in } + .27em, bc(if big-boxes { 14.5pt } else { 1.1em }, tracking: .05em, fill: colour, heading))
       set text(size: if big-boxes { 11.8pt } else { .94em })
       set par(leading: if big-boxes { .32em } else { .27em }, spacing: between)
-      set list(..dotted, spacing: if big-boxes { .07in } else { .02in } + .27em)
+      set list(..dotted, spacing: if big-boxes { .035in + .32em } else { .012in + .27em })
       body
     }))
 #let tip(heading, body) = panel(c.green, c.gtint, heading, body)           // green: a note
@@ -249,6 +252,9 @@
   part(grid(columns: (1fr, 1fr), column-gutter: gutter, column(first), column(second)))
 }
 #let cross-columns = cols.with(lists: crossed, gutter: .12in)       // two columns of things not to do
+// A heading and what is under it, kept together: the page's spare room goes around a section,
+// not into it.
+#let section(body) = part(body)
 // A section of things never to do: an orange heading ("== Never"), and an orange cross on every
 // line under it. aside: a short note at the right end of the heading's rule.
 #let never(aside: none, body) = part({
@@ -275,7 +281,7 @@
 #let three-questions = part(above: .03in, below: .02in, blk(width: 100%, fill: c.sand, stroke: 1pt + c.green, radius: 3pt, inset: (x: .1in, top: .07in, bottom: .075in), {
   blk(below: .025in + .3em, bc(1.14em, tracking: .05em, fill: c.green, words(shared.three-questions.title)))
   grid(columns: (1fr, auto), column-gutter: .12in, align: horizon,
-    tx(1.04em, weight: 700, { set enum(..stepped, spacing: .03in + .28em); enum(..shared.three-questions.questions.map(words)) }),
+    tx(1.04em, weight: 700, { set enum(..stepped, spacing: .015in + .28em); enum(..shared.three-questions.questions.map(words)) }),
     blk(stroke: (left: .75pt + c.green2), inset: (left: .12in, y: .04in), align(center, tx(1.04em, lh: 1.15, weight: 700, style: "italic", fill: c.orange, shared.three-questions.saying.map(words).join(linebreak())))))
 }))
 #let how-to-use = enum(..shared.how-to-use.steps.map(words))
@@ -301,13 +307,13 @@
 // ---------- the cover ----------
 #let made-in(body) = blk(width: 100%, stroke: (top: 3pt + c.ink), inset: (top: .09in),
   one-line(box(stroke: 1.5pt + c.ink, inset: (x: .09in, top: .058in, bottom: .052in), bc(10.4pt, weight: 800, tracking: .13em, lh: 1, body))))
-#let cover-title(body) = pad(top: .1in, left: -.03in, one-line(display(49pt, .87, tracking: -.005em, body)))
-#let band(small, big) = pad(top: .13in, x: -.02in, blk(width: 100%, fill: c.ink, inset: (x: .1in, top: .09in, bottom: .1in), {
+#let cover-title(body) = pad(top: .23in, left: -.03in, one-line(display(49pt, .87, tracking: -.005em, body)))
+#let band(small, big) = pad(top: .17in, x: -.02in, blk(width: 100%, fill: c.ink, inset: (x: .1in, top: .105in, bottom: .115in), {
   display(12.5pt, 1, weight: 700, tracking: .2em, fill: c.paper, small)
   v(.035in + 6pt, weak: true)
   one-line(display(27.5pt, 1, tracking: .035em, fill: c.paper, big))
 }))
-#let cover-line(body) = part(above: .08in, text(size: 10.4pt, body))
+#let cover-line(body) = part(above: .1in, text(size: 10.4pt, body))
 #let art(name, width: 90%) = align(center, picture(name, width: width))
 #let bar(web, body) = pad(x: -.02in, blk(width: 100%, fill: c.ink, inset: (x: .1in, y: .1in), grid(columns: (auto, 1fr), align: (left + bottom, right + bottom),
   bc(12pt, tracking: .05em, fill: c.paper, up: false, lh: 1, web), bc(7.7pt, weight: 600, tracking: .09em, fill: c.paper, lh: 1, body))))

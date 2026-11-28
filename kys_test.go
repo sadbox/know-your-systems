@@ -148,7 +148,7 @@ func TestSwallowed(t *testing.T) {
 		grows bool
 		want  bool
 	}{
-		{"a sound page: the marks are a share apart", 0.32, []float64{7.781, 7.8}, false, false},
+		{"a sound page: the marks are a hundredth of a share apart", 0.32, []float64{7.79984, 7.8}, false, false},
 		{"one block took it all: the marks coincide", 0.45, []float64{7.8, 7.8}, false, true},
 		{"a full page has nothing to share", 0.01, []float64{7.8, 7.8}, false, false},
 		{"a page that uses #grow", 0.28, []float64{7.68, 7.68}, true, false},

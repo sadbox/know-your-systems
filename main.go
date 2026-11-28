@@ -408,14 +408,15 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 }
 
 // swallowed reports whether a page's spare room went to one block instead of being shared between
-// its parts. marks are where the two marks at the end of the page landed: a share of the spare
-// room apart on a sound page (a page has a few dozen parts at most), on the same spot when
-// something took it all. A page that uses #grow shares nothing, and a full page has nothing to share.
+// its parts. marks are where the two marks at the end of the page landed: a hundredth of a share
+// of the spare room apart on a sound page (a page has a few dozen parts at most, so that is more
+// than a five-thousandth of the spare room), on the same spot when something took it all. A page
+// that uses #grow shares nothing, and a full page has nothing to share.
 func swallowed(spare float64, marks []float64, grows bool) bool {
 	if len(marks) != 2 || grows || spare < 0.03 {
 		return false
 	}
-	return (marks[1]-marks[0])*200 < spare
+	return (marks[1]-marks[0])*20000 < spare
 }
 
 // typstArgs is a typst command on this checkout: only the bundled fonts, never the machine's, so

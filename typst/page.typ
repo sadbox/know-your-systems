@@ -23,7 +23,7 @@
   let sheet = p.kind == "sheet"
   // A heading starts from the page's own type and spacing, not Typst's defaults for headings.
   show heading: set text(size: body-size(p), weight: "regular")
-  show heading: set block(spacing: if sheet { 0pt } else { 1fr })
+  show heading: set block(above: if sheet { 0pt } else { 1fr }, below: 0pt)
   // "== A heading" and "=== A smaller one"
   show heading.where(level: 2): it => if sheet { part(above: .07in, h2(it.body, size: 15pt)) } else { part(above: .09in, below: .03in, h2(it.body)) }
   show heading.where(level: 3): it => part(above: .07in, below: .025in, h3(it.body))
@@ -52,8 +52,9 @@
     set par(leading: if sheet { .2em } else { .28em }, spacing: .28em + .08in)
     // In the booklet the parts of a page share its spare room: the space between two parts is a
     // share of what is left over (1fr), on top of the fixed room each part keeps for itself. On a
-    // supply sheet nothing floats; the list's rows take the room instead.
-    set block(spacing: if sheet { 0pt } else { 1fr })
+    // supply sheet nothing floats; the list's rows take the room instead. The share is the space
+    // above a part and never below one, so the last part ends at the foot of the page.
+    set block(above: if sheet { 0pt } else { 1fr }, below: 0pt)
     let body = dress(p, include "/pages/" + p.id + ".typ")
     let foot = if p.kind == "interior" { footer(p) }
     layout(size => {
@@ -63,12 +64,12 @@
       let used = measure(width: size.width, block(width: 100%, body)).height
       [#metadata((page: p.id, spare: (room - used) / 1in))<fit>]
       // The guard on that sharing. After the last part come two marks, each a block of no height,
-      // so a share of the spare room lies between them. If a block somewhere took the page's spare
-      // room for itself (it was not built from blk, kit.typ), nothing is left to share and the two
-      // marks land on the same spot, which the generator reports. A sheet shares nothing, so it
-      // carries no marks.
-      let mark = block(width: 100%, height: 0pt, context [#metadata((y: here().position().y / 1in))<share>])
-      block(width: 100%, height: room, spacing: 0pt, body + if not sheet { mark + mark })
+      // with a hundredth of a share of the spare room before each: too little to see, enough to
+      // measure. If a block somewhere took the page's spare room for itself (it was not built from
+      // blk, kit.typ), nothing is left to share and the two marks land on the same spot, which the
+      // generator reports. A sheet shares nothing, so it carries no marks.
+      let mark = block(width: 100%, height: 0pt, spacing: 0pt, context [#metadata((y: here().position().y / 1in))<share>])
+      block(width: 100%, height: room, spacing: 0pt, body + if not sheet { mark + v(.01fr) + mark })
       if foot != none { v(.06in); block(spacing: 0pt, foot) }
     })
   })

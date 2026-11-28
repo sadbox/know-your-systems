@@ -257,6 +257,8 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
   green tick. For a list of things never to do, wrap the heading and its lines in `#never[…]`: orange
   heading, an orange cross on every line. Orange always means "never". `#never(aside: [a short note])[…]`
   sets the note at the right end of the heading's rule.
+- `#section[…]` around a heading and the lines under it keeps them together: the page's spare room goes
+  around the section, not between the heading and its list.
 - `#checklist[…]` turns `- ` lines into tick boxes; `#checklist(check-ups.every-fall)` prints a list from
   `shared/check-ups.typ`. `#own-rows(3)` adds blank tick-box rows for the household's own items, and
   `#fill-heading[Every]` is a heading the household finishes itself.
