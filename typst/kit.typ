@@ -189,7 +189,11 @@
 // On the supply sheets the boxes are set larger.
 #let big-boxes = page-set == "supply"
 #let panel(colour, tint, heading, body) = part(above: if big-boxes { .16in } else { .06in }, below: if big-boxes { 0in } else { .02in },
+  // A border is centred on the edge it follows, so half of it would stick out past the type on
+  // either side. Every frame in the kit pulls its border in by that half (outset), and so starts
+  // and ends where the rules above and below it do.
   blk(width: 100%, fill: tint, radius: (right: 2pt), stroke: (left: 3pt + colour, rest: if cover { .75pt + c.ink }),
+    outset: (left: -1.5pt, rest: if cover { -.375pt } else { 0pt }),
     inset: if big-boxes { (left: .17in + 3pt, right: .17in, top: .11in, bottom: .12in) } else { (left: .1in + 3pt, right: .1in, top: .06in, bottom: .065in) }, {
       let between = .04in + .27em
       set block(spacing: between)
@@ -278,7 +282,7 @@
 #let credit = words(shared.credit.text)
 #let share-alike = words(shared.share-alike.text)
 #let intro = shared.intro.paragraphs.enumerate().map(((i, p)) => part(above: if i == 0 { .02in } else { 0in }, below: .05in, tx(1.07em, lh: 1.31, words(p)))).join()
-#let three-questions = part(above: .03in, below: .02in, blk(width: 100%, fill: c.sand, stroke: 1pt + c.green, radius: 3pt, inset: (x: .1in, top: .07in, bottom: .075in), {
+#let three-questions = part(above: .03in, below: .02in, blk(width: 100%, fill: c.sand, stroke: 1pt + c.green, outset: -.5pt, radius: 3pt, inset: (x: .1in + .5pt, top: .07in, bottom: .075in), {
   blk(below: .025in + .3em, bc(1.14em, tracking: .05em, fill: c.green, words(shared.three-questions.title)))
   grid(columns: (1fr, auto), column-gutter: .12in, align: horizon,
     tx(1.04em, weight: 700, { set enum(..stepped, spacing: .015in + .28em); enum(..shared.three-questions.questions.map(words)) }),
@@ -306,17 +310,27 @@
 
 // ---------- the cover ----------
 #let made-in(body) = blk(width: 100%, stroke: (top: 3pt + c.ink), inset: (top: .09in),
-  one-line(box(stroke: 1.5pt + c.ink, inset: (x: .09in, top: .058in, bottom: .052in), bc(10.4pt, weight: 800, tracking: .13em, lh: 1, body))))
+  one-line(box(stroke: 1.5pt + c.ink, outset: -.75pt, inset: (x: .09in + .75pt, top: .058in + .75pt, bottom: .052in + .75pt),
+    bc(10.4pt, weight: 800, tracking: .13em, lh: 1, body))))
 #let cover-title(body) = pad(top: .23in, left: -.03in, one-line(display(49pt, .87, tracking: -.005em, body)))
 #let band(small, big) = pad(top: .17in, x: -.02in, blk(width: 100%, fill: c.ink, inset: (x: .1in, top: .105in, bottom: .115in), {
   display(12.5pt, 1, weight: 700, tracking: .2em, fill: c.paper, small)
   v(.035in + 6pt, weak: true)
   one-line(display(27.5pt, 1, tracking: .035em, fill: c.paper, big))
 }))
-#let cover-line(body) = part(above: .1in, text(size: 10.4pt, body))
-#let art(name, width: 90%) = align(center, picture(name, width: width))
-#let bar(web, body) = pad(x: -.02in, blk(width: 100%, fill: c.ink, inset: (x: .1in, y: .1in), grid(columns: (auto, 1fr), align: (left + bottom, right + bottom),
+// The line under the band. The drawing may rise behind it, so each letter first gets an outline the
+// colour of the paper, which clears the drawing from around it.
+#let cover-line(body) = part(above: .1in, {
+  set text(size: 10.4pt)
+  place(text(fill: c.paper, stroke: (paint: c.paper, thickness: 3pt, join: "round"), body))
+  body
+})
+#let bar(web, body) = pad(x: -.02in, blk(width: 100%, fill: c.ink, inset: (x: .1in, y: .1in), grid(columns: (auto, 1fr), align: (left + horizon, right + horizon),
   bc(12pt, tracking: .05em, fill: c.paper, up: false, lh: 1, web), bc(7.7pt, weight: 600, tracking: .09em, fill: c.paper, lh: 1, body))))
+// The foot of the front cover: the drawing, as wide as the bar, standing on the bar. A page file
+// writes it first, so that it is drawn first: it rises as far as its width makes it, and the words
+// above are set over its top.
+#let cover-foot(name, web, body) = place(bottom + center, stack(pad(x: -.02in, picture(name, width: 100%)), bar(web, body)))
 // The back cover's 911 line.
 #let nine-one-one(number, body) = blk(width: 100%, stroke: (bottom: 3pt + c.ink), inset: (bottom: .06in), grid(columns: (auto, 1fr), column-gutter: .16in, align: bottom,
   display(76pt, .8, tracking: -.01em, number), pad(bottom: .03in, bc(13pt, tracking: .06em, lh: 1.08, body))))
@@ -328,7 +342,7 @@
 // The dotted grid to sketch the house on, and the key to the letters marked on it ("/ E: …" lines).
 #let sketch-grid(across: 29, down: 28) = part(above: .05in, below: .04in, layout(size => {
   let pitch = size.width / across
-  blk(width: size.width, height: pitch * down, stroke: 1pt + c.ink,
+  blk(width: size.width, height: pitch * down, stroke: 1pt + c.ink, outset: -.5pt,
     fill: tiling(size: (pitch, pitch), place(center + horizon, circle(radius: pitch * .05, fill: c.ink))))
 }))
 #let legend(body) = part(above: .02in, below: .02in, {
@@ -368,7 +382,7 @@
       show emph: it => text(size: 9.2pt, style: "italic", it.body)   // how long it keeps
       item
     }),
-    align(right, pad(y: sup.dgap / 2, box(width: sup.dw, height: sup.dbox, stroke: lines.write, radius: 2pt, fill: paper))),
+    align(right, pad(y: sup.dgap / 2, box(width: sup.dw, height: sup.dbox, stroke: lines.write, outset: -lines.write.thickness / 2, radius: 2pt, fill: paper))),
   )).flatten())
 // The head of a section: its name, and "Date" over the date boxes, on a rule as wide as the rows.
 #let supply-head(heading) = pad(top: .06in, grid(columns: (sup.tick, 1fr, sup.dcol - sup.dw, sup.dw), align: bottom,
