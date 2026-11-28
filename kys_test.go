@@ -76,6 +76,55 @@ func TestSiteLaysOutSharedText(t *testing.T) {
 	}
 }
 
+// The invitation to change the workbook, and every link to its source, wait for the license.
+func TestSiteOffersBookletsAndHoldsBackEditing(t *testing.T) {
+	render := func(name string, licensed bool) string {
+		t.Helper()
+		tpl, err := template.New("site").Funcs(template.FuncMap{
+			"stars":     func(s string) template.HTML { return stars(s, "March 2027") },
+			"pageno":    func(string) (int, error) { return 1, nil },
+			"kit":       kitCardOf,
+			"ccbysa":    func() bool { return licensed },
+			"commitURL": func(string) bool { return false },
+		}).ParseGlob(filepath.Join("templates", "*.html"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		shared := map[string]any{}
+		for _, k := range []string{"intro", "three-questions", "how-to-use", "contents", "vermont-numbers", "vt-alert", "credit", "share-alike"} {
+			shared[k] = map[string]any{"text": "x", "title": "x"}
+		}
+		var buf bytes.Buffer
+		data := siteData{Shared: shared, Kit: map[string]download{"proof": {}, "cover": {}, "interior": {}, "laminated": {}}, KitPath: kitPath, Repo: repoURL, RepoName: "github.com/sadbox/know-your-systems"}
+		if err := tpl.ExecuteTemplate(&buf, name, data); err != nil {
+			t.Fatal(err)
+		}
+		return buf.String()
+	}
+	for _, licensed := range []bool{false, true} {
+		index, kit := render("site-index", licensed), render("site-kit", licensed)
+		for _, want := range []string{`href="#make">Print booklets for your town</a>`, `<a class="btn" href="print-kit/">Open the print kit</a>`} {
+			if !strings.Contains(index, want) {
+				t.Errorf("licensed=%v: the landing page lacks %s", licensed, want)
+			}
+		}
+		// Held back on both pages; the source and AGENTS.md are linked from the print kit only.
+		for _, c := range []struct{ page, html, held string }{
+			{"landing page", index, "Make your own edition"},
+			{"print kit", kit, "Make your own edition"},
+			{"print kit", kit, "github.com"},
+			{"print kit", kit, "AGENTS.md"},
+		} {
+			if got := strings.Contains(c.html, c.held); got != licensed {
+				t.Errorf("licensed=%v: the %s has %q: %v, want %v", licensed, c.page, c.held, got, licensed)
+			}
+		}
+		if strings.Contains(index, "github.com") {
+			t.Errorf("licensed=%v: the landing page links to the source; that belongs on the print kit page", licensed)
+		}
+	}
+}
+
 func TestPrintedText(t *testing.T) {
 	for _, c := range []struct{ file, line, want string }{
 		{"pages/water.typ", `#import "/typst/kit.typ": *`, ""},
