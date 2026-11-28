@@ -1,15 +1,14 @@
 #import "/typst/kit.typ": *
 
-= Through the year
-#subtitle[What to do, and when to do it]
+#title[Through the year][What to do, and when to do it]
 
 #cols[
 === Every fall
-#checkups("Every fall")
+#checklist(check-ups.every-fall)
 #own-rows(3)
 ][
 === All year
-#checkups("All year")
+#checklist(check-ups.all-year)
 #own-rows(2)
 #fill-heading[Every]
 #own-rows(4)

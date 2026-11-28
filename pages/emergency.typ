@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= During the emergency
-#subtitle[It may take days. Be patient. Be nice.]
+#title[During the emergency][It may take days. Be patient. Be nice.]
 
 == Do
 - Stay calm and stay safe. Move slower than usual and think each job through.

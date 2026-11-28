@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"html/template"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,68 +11,92 @@ import (
 	"time"
 )
 
-func sharedFixture(t *testing.T) *sharedText {
-	t.Helper()
-	const data = `{"pages":4,"order":["start","household","power","water"],"blocks":{
-	"intro":[{"t":"p","c":[{"t":"text","s":"Plan for "},{"t":"b","c":[{"t":"text","s":"two weeks"}]},{"t":"text","s":" & more."}]},{"t":"p","c":[{"t":"text","s":"Second."}]}],
-	"three-questions":[{"t":"h","level":1,"c":[{"t":"text","s":"Ask"}]},{"t":"ol","items":[[{"t":"text","s":"One?"}],[{"t":"text","s":"Two?"}]]},{"t":"p","c":[{"t":"text","s":"“One is none,"},{"t":"text","s":" "},{"t":"br"},{"t":"text","s":" "},{"t":"text","s":"two is one.”"}]}],
-	"how-to-use":[{"t":"ol","items":[[{"t":"b","c":[{"t":"text","s":"Walk."}]},{"t":"text","s":" Together."}]]}],
-	"contents":[{"t":"dl","items":[{"term":[{"t":"text","s":"water"}],"c":[{"t":"text","s":"Water"}]}]}],
-	"vermont-numbers":[{"t":"dl","items":[{"term":[{"t":"text","s":"2-1-1"}],"c":[{"t":"text","s":"Vermont 211"}]}]}],
-	"vt-alert":[{"t":"p","c":[{"t":"text","s":"Sign up at "},{"t":"a","href":"https://vtalert.gov","c":[{"t":"text","s":"vtalert.gov"}]},{"t":"text","s":", page "},{"t":"page","id":"water","n":"4"},{"t":"text","s":"."}]}]}}`
-	var st sharedText
-	if err := json.Unmarshal([]byte(data), &st); err != nil {
+func TestStars(t *testing.T) {
+	for in, want := range map[string]string{
+		"Plan for *two weeks* & more.":                   "Plan for <b>two weeks</b> &amp; more.",
+		"*VT-Alert:* sign up at vtalert.gov and choose.": `<b>VT-Alert:</b> sign up at <a href="https://vtalert.gov">vtalert.gov</a> and choose.`,
+		"Read creativecommons.org/licenses/by-sa/4.0":    `Read <a href="https://creativecommons.org/licenses/by-sa/4.0">creativecommons.org/licenses/by-sa/4.0</a>`,
+		"Written by us. {edition}.":                      "Written by us. March 2027.",
+		"Email info@knowyoursystems.org.":                "Email info@knowyoursystems.org.",
+	} {
+		if got := string(stars(in, "March 2027")); got != want {
+			t.Errorf("stars(%q):\n got %q\nwant %q", in, got, want)
+		}
+	}
+}
+
+// The website's template lays out the shared text as it is in shared/text.toml.
+func TestSiteLaysOutSharedText(t *testing.T) {
+	const data = `{"intro":{"paragraphs":["Plan for *two weeks*.","Second."]},
+	"three-questions":{"title":"Ask","questions":["One?","Two?"],"saying":["“One is none,","two is one.”"]},
+	"how-to-use":{"steps":["*Walk.* Together."]},
+	"contents":{"entries":[["water","Water"]]},
+	"vermont-numbers":{"numbers":[["2-1-1","Vermont 211"]]},
+	"vt-alert":{"text":"*VT-Alert:* vtalert.gov"},"credit":{"text":"Made here. {edition}."},"share-alike":{"text":"*Share it.*"}}`
+	var shared map[string]any
+	if err := json.Unmarshal([]byte(data), &shared); err != nil {
 		t.Fatal(err)
 	}
-	return &st
-}
-
-func TestSharedHTML(t *testing.T) {
-	st := sharedFixture(t)
-	for name, want := range map[string]string{
-		"intro":           "<p class=\"lede\">Plan for <b>two weeks</b> &amp; more.</p>\n<p class=\"lede own\">Second.</p>",
-		"three-questions": "<div class=\"q3\">\n  <div class=\"t\">Ask</div>\n  <ol><li>One?</li><li>Two?</li></ol>\n  <div class=\"say\">“One is none,<br>two is one.”</div>\n</div>",
-		"how-to-use":      "<ol class=\"how\">\n  <li><b>Walk.</b> Together.</li>\n</ol>",
-		"contents":        "<div class=\"toc\">\n  <span><b>4</b>Water</span>\n</div>",
-		"vermont-numbers": "<div class=\"nums\">\n  <b>2-1-1</b><span>Vermont 211</span>\n</div>",
-		"vt-alert":        `Sign up at <a href="https://vtalert.gov">vtalert.gov</a>, page 4.`,
+	order := []string{"start", "household", "power", "water"}
+	tpl, err := template.New("site").Funcs(template.FuncMap{
+		"stars":     func(s string) template.HTML { return stars(s, "March 2027") },
+		"pageno":    func(name string) (int, error) { return pageNumber(order, name) },
+		"kit":       kitCardOf,
+		"ccbysa":    func() bool { return true },
+		"commitURL": func(string) bool { return false },
+	}).ParseGlob(filepath.Join("templates", "*.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if err := tpl.ExecuteTemplate(&buf, "site-index", siteData{Shared: shared, Kit: map[string]download{}}); err != nil {
+		t.Fatal(err)
+	}
+	page := buf.String()
+	for _, want := range []string{
+		`<p class="lede">Plan for <b>two weeks</b>.</p>`,
+		`<p class="lede own">Second.</p>`,
+		`<div class="t">Ask</div>`,
+		`<ol><li>One?</li><li>Two?</li></ol>`,
+		`<div class="say">“One is none,<br>two is one.”</div>`,
+		`<li><b>Walk.</b> Together.</li>`,
+		`<span><b>4</b>Water</span>`,
+		`<b>2-1-1</b><span>Vermont 211</span>`,
+		`<b>VT-Alert:</b> <a href="https://vtalert.gov">vtalert.gov</a>`,
+		`Made here. March 2027.`,
+		`<b>Share it.</b>`,
 	} {
-		got, err := st.html(name)
-		if err != nil {
-			t.Errorf("%s: %v", name, err)
-		} else if string(got) != want {
-			t.Errorf("%s:\n got %q\nwant %q", name, got, want)
+		if !strings.Contains(page, want) {
+			t.Errorf("the page lacks %s", want)
 		}
 	}
-}
-
-func TestSharedHTMLRefusesWhatItCannotShow(t *testing.T) {
-	st := sharedFixture(t)
-	st.Blocks["how-to-use"] = []block{{T: "p"}}
-	st.Blocks["contents"][0].Items[0] = json.RawMessage(`{"term":[{"t":"text","s":"nowhere"}],"c":[]}`)
-	for _, name := range []string{"how-to-use", "contents", "no-such-block"} {
-		if _, err := st.html(name); err == nil {
-			t.Errorf("%s: want an error", name)
-		}
+	shared["contents"] = map[string]any{"entries": []any{[]any{"nowhere", "Nowhere"}}}
+	if err := tpl.ExecuteTemplate(&buf, "site-index", siteData{Shared: shared, Kit: map[string]download{}}); err == nil {
+		t.Error("a contents entry for a page that is not in pages/order.txt: want an error")
 	}
 }
 
 func TestPrintedText(t *testing.T) {
-	for line, want := range map[string]string{
-		`#import "/typst/kit.typ": *`:                "",
-		`// a note to editors`:                       "",
-		`= Heat & fuel`:                              "Heat & fuel",
-		`#row[Fuel dealer #blank phone #blank-long]`: "Fuel dealer phone",
-		`- *Report damage to Vermont 211:* dial 2-1-1 or go to vermont211.org.`:                               "Report damage to Vermont 211: dial 2-1-1 or go to vermont211.org.",
-		`#contact[Food shelves][800-585-2265][Vermont Foodbank lists them at vtfoodbank.org. Or dial 2-1-1.]`: "Food shelves 800-585-2265 Vermont Foodbank lists them at vtfoodbank.org. Or dial 2-1-1.",
-		`*VT-Alert:* sign up at #link("https://vtalert.gov")[vtalert.gov] and choose.`:                        "VT-Alert: sign up at vtalert.gov and choose.",
-		`First aid classes are on page #pg("firstaid").`:                                                      "First aid classes are on page.",
-		`/ 800-222-1222: Poison Center`:                                                                       "800-222-1222: Poison Center",
-		`Email info\@knowyoursystems.org.`:                                                                    "Email info@knowyoursystems.org.",
+	for _, c := range []struct{ file, line, want string }{
+		{"pages/water.typ", `#import "/typst/kit.typ": *`, ""},
+		{"pages/water.typ", `// a note to editors`, ""},
+		{"pages/heat.typ", `#title[Heat & fuel][Most furnaces quit when the power does.]`, "Heat & fuel Most furnaces quit when the power does."},
+		{"pages/heat.typ", `#row[Fuel dealer #blank phone #blank-long]`, "Fuel dealer phone"},
+		{"pages/water.typ", `#options[Does it need electricity? #cb[yes] #cb[no, it is gravity-fed]]`, "Does it need electricity? yes no, it is gravity-fed"},
+		{"pages/after.typ", `- *Report damage to Vermont 211:* dial 2-1-1 or go to vermont211.org.`, "Report damage to Vermont 211: dial 2-1-1 or go to vermont211.org."},
+		{"pages/help.typ", `#contact[Food shelves][800-585-2265][Vermont Foodbank lists them at vtfoodbank.org. Or dial 2-1-1.]`, "Food shelves 800-585-2265 Vermont Foodbank lists them at vtfoodbank.org. Or dial 2-1-1."},
+		{"pages/people.typ", `First aid classes are on page #pg("firstaid").`, "First aid classes are on page."},
+		{"pages/warm.typ", `#checklist(check-ups.deep-winter)`, ""},
+		{"pages/back-cover.typ", `Email info\@knowyoursystems.org.`, "Email info@knowyoursystems.org."},
+		{"shared/supply-list.typ", `#let food = [`, ""},
+		{"shared/supply-list.typ", `- Cash in small bills, \$200 or more`, "Cash in small bills, $200 or more"},
+		{"shared/text.toml", `# A number, then what it is for.`, ""},
+		{"shared/text.toml", `  ["800-222-1222", "Poison Center"],`, "800-222-1222 Poison Center"},
+		{"shared/text.toml", `text = "*VT-Alert:* sign up at vtalert.gov and choose."`, "VT-Alert: sign up at vtalert.gov and choose."},
 	} {
-		got, ok := printedText(line)
-		if got != want || ok != (want != "") {
-			t.Errorf("%q:\n got %q (%v)\nwant %q", line, got, ok, want)
+		got, ok := printedText(c.file, c.line)
+		if got != c.want || ok != (c.want != "") {
+			t.Errorf("%s: %q:\n got %q (%v)\nwant %q", c.file, c.line, got, ok, c.want)
 		}
 	}
 }
@@ -88,7 +114,7 @@ func TestPrintedAddressesAndFacts(t *testing.T) {
 			t.Errorf("%q is not a printed address", a)
 		}
 	}
-	for _, want := range []string{"vtalert.gov", "dcf.vermont.gov/benefits/fuel", "knowyoursystems.org", "stopthebleed.org", "DisasterAssistance.gov"} {
+	for _, want := range []string{"vtalert.gov", "dcf.vermont.gov/benefits/fuel", "knowyoursystems.org", "stopthebleed.org", "DisasterAssistance.gov", "creativecommons.org/licenses/by-sa/4.0"} {
 		if !have[want] {
 			t.Errorf("printed address %s was not found (got %v)", want, addrs)
 		}
@@ -97,12 +123,12 @@ func TestPrintedAddressesAndFacts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"### Who to call", "### Back cover", "800-621-3362", "- [ ] 800-222-1222: Poison Center", "### After the emergency"} {
+	for _, want := range []string{"### Who to call", "### Back cover", "800-621-3362", "### Back cover: Vermont numbers", "- [ ] 800-222-1222 Poison Center", "### After the emergency", "### Website: VT-Alert"} {
 		if !strings.Contains(facts, want) {
 			t.Errorf("facts checklist lacks %q", want)
 		}
 	}
-	if strings.Contains(facts, "#") && strings.Contains(strings.ReplaceAll(facts, "###", ""), "#") {
+	if strings.Contains(strings.ReplaceAll(facts, "###", ""), "#") {
 		t.Errorf("facts checklist still carries markup:\n%s", facts)
 	}
 }

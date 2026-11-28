@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= Home map & shutoffs
-#subtitle[Sketch the house and yard, then mark where things are. In an emergency, anyone should be able to find them from this page.]
+#title[Home map & shutoffs][Sketch the house and yard, then mark where things are. In an emergency, anyone should be able to find them from this page.]
 
 #sketch-grid()
 === Mark these on the map

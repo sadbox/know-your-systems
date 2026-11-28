@@ -1,13 +1,12 @@
 #import "/typst/kit.typ": *
 
-= Animals
-#subtitle[Pets and livestock need a two-week plan too.]
+#title[Animals][Pets and livestock need a two-week plan too.]
 
 == Pets
 #row[Our pets #blank]
 #row[#blank]
 #row[Food on hand #blank-short days. #gap Their medicines #blank]
-#options[#cb Leash and crate for each #cb A photo of each, to prove they are ours]
+#options[#cb[Leash and crate for each] #cb[A photo of each, to prove they are ours]]
 #row[Vet #blank phone #blank-long]
 
 == Livestock
@@ -16,7 +15,7 @@
 #bigrow[They drink #blank-short gallons a day × 14 days = #blank-short gallons]
 #row[With no power we water them by #blank]
 #row[Feed and hay on hand #blank-short days. #gap Bedding #blank]
-#options(tight: true)[Needs power #cb heated waterers #cb fence charger #cb milking #cb barn fans]
+#options[Needs power #cb[heated waterers] #cb[fence charger] #cb[milking] #cb[barn fans]]
 #row[Our backup for those #blank]
 #row[Who can do chores if we can’t #blank]
 #row[Their phone #blank Large-animal vet #blank]

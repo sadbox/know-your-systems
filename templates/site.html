@@ -1,7 +1,7 @@
 {{/* The website. Written to <site>/ by `kys site`; see site.go. It is a place to get the
       PDFs, not a place to fill anything in: the workbook has to work with the power and internet out.
-      Text shared with the print comes from shared/*.typ: {{shared "intro"}} is shared/intro.typ.
-      Only the wording around it lives here. */}}
+      Text shared with the print is shared/text.toml, here as .Shared: {{stars …}} turns a line
+      of it into HTML (*stars* are bold). Only the wording around it lives here. */}}
 
 {{define "site-head"}}<!doctype html>
 <html lang="en">
@@ -35,7 +35,7 @@
 <footer class="site-foot">
   <div class="wrap">
     <p><b>This is our best advice, not a rulebook.</b> You know your house, your family and your needs best.</p>
-    <p class="fine">{{shared "credit"}}</p>
+    <p class="fine">{{stars (index .Shared "credit").text}}</p>
   </div>
   <div class="bar"><span>Know your systems</span><span>Practical advice from local emergency managers</span></div>
 </footer>
@@ -70,8 +70,12 @@
 <main>
 <section class="wrap block">
   <h2>Why two weeks</h2>
-  {{shared "intro"}}
-  {{shared "three-questions"}}
+  {{range $i, $p := (index .Shared "intro").paragraphs}}<p class="lede{{if $i}} own{{end}}">{{stars $p}}</p>
+  {{end}}{{with index .Shared "three-questions"}}<div class="q3">
+    <div class="t">{{stars .title}}</div>
+    <ol>{{range .questions}}<li>{{stars .}}</li>{{end}}</ol>
+    <div class="say">{{range $i, $line := .saying}}{{if $i}}<br>{{end}}{{stars $line}}{{end}}</div>
+  </div>{{end}}
 </section>
 
 <section class="wrap block" id="copy">
@@ -109,26 +113,32 @@
 
 <section class="wrap block">
   <h2>How to use this workbook</h2>
-  {{shared "how-to-use"}}
+  <ol class="how">{{range (index .Shared "how-to-use").steps}}
+    <li>{{stars .}}</li>{{end}}
+  </ol>
 </section>
 
 <section class="wrap block">
   <h2>What’s inside</h2>
   <p class="n">Page numbers match the printed workbook.</p>
-  {{shared "contents"}}
+  <div class="toc">{{range (index .Shared "contents").entries}}
+    <span><b>{{pageno (index . 0)}}</b>{{index . 1}}</span>{{end}}
+  </div>
 </section>
 
 <section class="wrap block numbers">
   <h2>Numbers to know in Vermont</h2>
   <div class="big"><div class="nine">911</div><div class="say">Fire · Ambulance · Police<br>Any emergency</div></div>
-  {{shared "vermont-numbers"}}
-  <p class="n">{{shared "vt-alert"}}</p>
+  <div class="nums">{{range (index .Shared "vermont-numbers").numbers}}
+    <b>{{index . 0}}</b><span>{{stars (index . 1)}}</span>{{end}}
+  </div>
+  <p class="n">{{stars (index .Shared "vt-alert").text}}</p>
 </section>
 
 <section class="wrap block" id="make">
   <h2>Make copies for your town</h2>
   <p>Want to print a batch for your town{{if ccbysa}}, or adapt it{{end}}? The <a href="{{.KitPath}}/">print kit</a> has every file we print from, the paper we use, and how we fold and staple the booklet and laminate the supply list.</p>
-  {{if ccbysa}}<p class="n">{{shared "share-alike"}}</p>{{end}}
+  {{if ccbysa}}<p class="n">{{stars (index .Shared "share-alike").text}}</p>{{end}}
   {{/* The source and any invitation to change the wording wait for the CC BY-SA license (-cc-by-sa). */}}
   {{if ccbysa}}<p class="n">The workbook is built from source on GitHub: <a href="{{.Repo}}">{{.RepoName}}</a>. Clone it to change the wording for your town and build your own PDFs.</p>{{end}}
 </section>
@@ -163,7 +173,7 @@
 </header>
 <main class="wrap">
   <p class="lede">Everything we print, and how we print, fold and staple it. Use it to make copies for your town.</p>
-  {{if ccbysa}}<p class="n">{{shared "share-alike"}}</p>{{end}}
+  {{if ccbysa}}<p class="n">{{stars (index .Shared "share-alike").text}}</p>{{end}}
   {{if ccbysa}}<p class="n">The PDFs are built from source: <a href="{{.Repo}}">{{.RepoName}}</a> on GitHub. Clone it to change the wording for your town and build your own; its README explains how.</p>{{end}}
   <p class="build">{{.Edition}} edition{{if .Commit}} · built from {{if and ccbysa (commitURL .Commit)}}<a href="{{.Repo}}/commit/{{.Commit}}"><code>{{.Commit}}</code></a>{{else}}<code>{{.Commit}}</code>{{end}}{{end}} on {{.Built}}</p>
 

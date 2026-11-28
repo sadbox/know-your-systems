@@ -1,1 +1,0 @@
-*Local woodchuck know-how from central Vermont.* A collaboration of the towns of Tunbridge and Royalton and the Two Rivers-Ottauquechee Regional Commission (TRORC). Written by James McGuire, Brenda Field, Ari Lattanzi and Brad Salzmann. Special thanks to Kevin Geiger. Cover illustration from a photograph by James McGuire. #edition.

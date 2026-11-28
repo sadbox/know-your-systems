@@ -1,7 +1,7 @@
 name: image
 
 # The image the workbook is built with (the Dockerfile: the kys generator,
-# Typst, Ghostscript, poppler), ghcr.io/sadbox/know-your-systems. On a PR that
+# Typst, Ghostscript), ghcr.io/sadbox/know-your-systems. On a PR that
 # changes it: built on both platforms, and the workbook built with it. On
 # main: the same, then published as :latest, sha-<7> and its content tag
 # (./image-tag: typst-<version>-<hash of the Dockerfile and the generator's
@@ -71,7 +71,7 @@ jobs:
       # The real test: every PDF, with the fit check and the toner check, on this platform.
       - name: The image builds the workbook
         run: |
-          docker run --rm --entrypoint sh know-your-systems:test -c 'typst --version && gs --version && pdftoppm -v 2>&1 | head -1 && test -s /etc/ssl/certs/ca-certificates.crt'
+          docker run --rm --entrypoint sh know-your-systems:test -c 'typst --version && gs --version && test -s /etc/ssl/certs/ca-certificates.crt'
           docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/work" know-your-systems:test pdf
 
       - name: Login to GHCR

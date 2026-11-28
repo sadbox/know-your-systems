@@ -1,16 +1,15 @@
 #import "/typst/kit.typ": *
 
-= When a storm comes
-#subtitle[Before it, during it, and when the lights come back]
+#title[When a storm comes][Before it, during it, and when the lights come back]
 
 #cols[
 === When a storm is coming
-#checkups("When a storm is coming")
+#checklist(check-ups.storm-coming)
 ][
 === When the power goes out
-#checkups("When the power goes out")
+#checklist(check-ups.power-out)
 === When it comes back
-#checkups("When it comes back")
+#checklist(check-ups.comes-back)
 ]
 
 == Outage log

@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= After the emergency
-#subtitle[First steps, and what we learned]
+#title[After the emergency][First steps, and what we learned]
 
 == First
 #checklist[

@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= Who to call
-#subtitle[Help for those it hit harder than they expected]
+#title[Who to call][Help for those it hit harder than they expected]
 
 #contact[FEMA disaster assistance][800-621-3362][Opens only after a federal disaster is declared for your county; your Emergency Management Director will know. Apply at DisasterAssistance.gov or by phone, 7~a.m. to 11~p.m. every day.]
 #contact[3SquaresVT: money for groceries][800-479-6151][Apply at dcf.vermont.gov, or call for a paper application. Already on it and lost food to a fire, a flood or an outage of 4 hours or more? Call within 10 days of losing the food to ask for replacement benefits; don’t wait for the power to come back. Return the form they send within 10 days. For help applying, call Vermont Foodbank at 855-855-6181.]
@@ -12,4 +11,4 @@
 
 == More help
 
-*ready.gov*  ·  *vem.vermont.gov*  ·  *emergency.cdc.gov*  ·  *vtalert.gov*
+#para[*ready.gov*  ·  *vem.vermont.gov*  ·  *emergency.cdc.gov*  ·  *vtalert.gov*]

@@ -1,10 +1,9 @@
 #import "/typst/kit.typ": *
 
-= Heat & fuel
-#subtitle[Most furnaces, boilers and pellet stoves quit when the power does.]
+#title[Heat & fuel][Most furnaces, boilers and pellet stoves quit when the power does.]
 
-#options(tight: true)[Main heat #cb oil #cb propane #cb wood #cb pellets #cb heat pump #cb electric #cb kerosene]
-#options[Does it need electricity to run? #cb yes #cb no]
+#options[Main heat #cb[oil] #cb[propane] #cb[wood] #cb[pellets] #cb[heat pump] #cb[electric] #cb[kerosene]]
+#options[Does it need electricity to run? #cb[yes] #cb[no]]
 #row[Backup heat that works with no power #blank]
 #row[Chimney last cleaned #blank Wood on hand #blank-short cords]
 

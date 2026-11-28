@@ -26,7 +26,7 @@ import (
 
 // ---------- diff ----------
 
-// visualDiff rasterizes every PDF that both oldDir and newDir hold (pdftoppm, 50 dpi), compares
+// visualDiff rasterizes every PDF that both oldDir and newDir hold (Ghostscript, 50 dpi), compares
 // them page by page, and writes a picture of each page that changed into outDir: the old page,
 // the new one, and the new one again with the changed pixels in red. It returns a Markdown
 // summary for the pull request's job summary.
@@ -101,19 +101,20 @@ func visualDiff(oldDir, newDir, outDir string) (string, error) {
 	return b.String(), nil
 }
 
-// rasterize renders every page of a PDF to PNG in its own directory (so one PDF's pages never
-// match another's whose name it starts) and returns the files in page order.
+// rasterize renders every page of a PDF to PNG (Ghostscript, 50 dpi) in its own directory (so one
+// PDF's pages never match another's whose name it starts) and returns the files in page order.
 func rasterize(pdf, dir string) ([]string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
 	prefix := filepath.Join(dir, "p")
-	out, err := exec.Command("pdftoppm", "-r", "50", "-png", pdf, prefix).CombinedOutput()
+	out, err := exec.Command("gs", "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=png16m", "-r50",
+		"-dTextAlphaBits=4", "-dGraphicsAlphaBits=4", "-sOutputFile="+prefix+"-%03d.png", pdf).CombinedOutput()
 	if err != nil {
-		return nil, fmt.Errorf("pdftoppm %s: %w\n%s", pdf, err, out)
+		return nil, fmt.Errorf("gs %s: %w\n%s", pdf, err, out)
 	}
 	pages, err := filepath.Glob(prefix + "-*.png")
-	sort.Strings(pages) // pdftoppm pads the page numbers, so names sort in page order
+	sort.Strings(pages) // the page numbers are padded, so names sort in page order
 	return pages, err
 }
 
@@ -199,7 +200,7 @@ func printedAddresses() ([]string, error) {
 			return nil, err
 		}
 		for _, line := range strings.Split(string(b), "\n") {
-			text, ok := printedText(line)
+			text, ok := printedText(f, line)
 			if !ok {
 				continue
 			}
@@ -217,52 +218,54 @@ func printedAddresses() ([]string, error) {
 // printSources is every file whose words print, in the order they print: the booklet's pages
 // (pages/order.txt lists the inside ones), the supply sheets, then the text and lists they share.
 func printSources() ([]string, error) {
-	order, err := os.ReadFile("pages/order.txt")
+	order, err := interiorOrder()
 	if err != nil {
-		return nil, fmt.Errorf("%w (run this from the checkout)", err)
+		return nil, err
 	}
-	pages := []string{"front-cover", "know-your-town"}
-	for _, line := range strings.Split(string(order), "\n") {
-		if line = strings.TrimSpace(line); line != "" && !strings.HasPrefix(line, "#") {
-			pages = append(pages, line)
-		}
-	}
+	pages := append([]string{"front-cover", "know-your-town"}, order...)
 	pages = append(pages, "home-map", "back-cover", "supply-1-front", "supply-1-back", "supply-2-front", "supply-2-back")
 	var out []string
 	for _, p := range pages {
 		out = append(out, filepath.Join("pages", p+".typ"))
 	}
-	shared, err := filepath.Glob("shared/*.typ")
-	if err != nil {
-		return nil, err
-	}
-	sort.Strings(shared)
-	return append(out, shared...), nil
+	return append(out, "shared/text.toml", "shared/supply-list.typ", "shared/check-ups.typ"), nil
 }
 
 var (
-	callRE  = regexp.MustCompile(`#[a-z][a-z0-9-]*(\("[^"]*"\)|\([^)]*\))?`) // #row, #blank-short, #pg("water"), #link("https://…")
-	linkRE  = regexp.MustCompile(`#link\("([^"]*)"\)`)
-	markRE  = regexp.MustCompile(`[\[\]*_~]|\\ `)
-	leadRE  = regexp.MustCompile(`^(=+|[-+/])\s+`)
-	spaceRE = regexp.MustCompile(`\s+([.,;:!?)])`)
+	callRE   = regexp.MustCompile(`#[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)*(\("[^"]*"\)|\([^)]*\))?`) // #row, #blank-short, #pg("water"), #checklist(check-ups.every-fall)
+	markRE   = regexp.MustCompile(`[\[\]*_~]|\\ `)
+	leadRE   = regexp.MustCompile(`^(=+|[-+/])\s+`)
+	spaceRE  = regexp.MustCompile(`\s+([.,;:!?)])`)
+	quotedRE = regexp.MustCompile(`"((?:[^"\\]|\\.)*)"`)
 )
 
 // printedText is one source line as it prints: its words, with the markup taken out. It reports
-// false for a line that prints nothing (a comment, the import, a blank line).
-func printedText(line string) (string, bool) {
+// false for a line that prints nothing (a comment, the import, a blank line). A page or list file
+// is Typst markup; shared/text.toml is words between quotes.
+func printedText(file, line string) (string, bool) {
 	line = strings.TrimSpace(line)
-	if line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "#import") {
+	if strings.HasSuffix(file, ".toml") {
+		if strings.HasPrefix(line, "#") {
+			return "", false
+		}
+		var words []string
+		for _, m := range quotedRE.FindAllStringSubmatch(line, -1) {
+			words = append(words, strings.ReplaceAll(m[1], `\"`, `"`))
+		}
+		line = strings.ReplaceAll(strings.Join(words, " "), "*", "")
+		return line, line != ""
+	}
+	if line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "#import") || strings.HasPrefix(line, "#let") {
 		return "", false
 	}
-	line = linkRE.ReplaceAllString(line, " ") // a link prints its words, which follow in brackets
 	line = callRE.ReplaceAllString(line, " ")
 	line = leadRE.ReplaceAllString(line, "")
 	line = strings.ReplaceAll(line, `\@`, "@")
+	line = strings.ReplaceAll(line, `\$`, "$")
 	line = markRE.ReplaceAllString(line, " ")
 	text := spaceRE.ReplaceAllString(strings.Join(strings.Fields(line), " "), "$1")
 	text = strings.ReplaceAll(text, "( ", "(")
-	return text, text != ""
+	return text, text != "" && text != "(" && text != ")"
 }
 
 // checkLinks fetches every printed web address over https, as a browser would first. A site that
@@ -327,23 +330,25 @@ func fetch(c *http.Client, url string) (int, error) {
 
 var (
 	phoneRE = regexp.MustCompile(`\b(?:\d{3}-\d{3}-\d{4}|\d-\d-\d)\b`)
-	titleRE = regexp.MustCompile(`^= (.+)$`)
+	titleRE = regexp.MustCompile(`^#title\[`)
+	tableRE = regexp.MustCompile(`^\[([a-z-]+)\]$`)
 
-	// sourceTitles names the files that have no "= Title" line of their own, by where they print.
+	// sourceTitles names what has no #title of its own, by where it prints: a page or list file,
+	// or a table of shared/text.toml.
 	sourceTitles = map[string]string{
-		"pages/start.typ":            "Page 1",
-		"pages/front-cover.typ":      "Front cover",
-		"pages/back-cover.typ":       "Back cover",
-		"pages/supply-1-front.typ":   "Supply list: sheet 1, front",
-		"pages/supply-1-back.typ":    "Supply list: sheet 1, back",
-		"pages/supply-2-front.typ":   "Supply list: sheet 2, front",
-		"pages/supply-2-back.typ":    "Supply list: sheet 2, back",
-		"shared/check-ups.typ":       "Check-up lists",
-		"shared/credit.typ":          "Back cover: the credit",
-		"shared/share-alike.typ":     "Back cover: the share-alike notice",
-		"shared/supply-list.typ":     "Supply list: the items",
-		"shared/vermont-numbers.typ": "Back cover: Vermont numbers",
-		"shared/vt-alert.typ":        "Website: VT-Alert",
+		"pages/start.typ":          "Page 1",
+		"pages/front-cover.typ":    "Front cover",
+		"pages/back-cover.typ":     "Back cover",
+		"pages/supply-1-front.typ": "Supply list: sheet 1, front",
+		"pages/supply-1-back.typ":  "Supply list: sheet 1, back",
+		"pages/supply-2-front.typ": "Supply list: sheet 2, front",
+		"pages/supply-2-back.typ":  "Supply list: sheet 2, back",
+		"shared/check-ups.typ":     "Check-up lists",
+		"shared/supply-list.typ":   "Supply list: the items",
+		"credit":                   "Back cover: the credit",
+		"share-alike":              "Back cover: the share-alike notice",
+		"vermont-numbers":          "Back cover: Vermont numbers",
+		"vt-alert":                 "Website: VT-Alert",
 	}
 )
 
@@ -370,12 +375,21 @@ func factsChecklist(edition string) (string, error) {
 		}
 		sections = append(sections, cur)
 		for _, line := range strings.Split(string(data), "\n") {
-			text, ok := printedText(line)
+			if m := tableRE.FindStringSubmatch(strings.TrimSpace(line)); m != nil && strings.HasSuffix(f, ".toml") {
+				cur = &section{title: "Shared text: " + m[1]}
+				if t, ok := sourceTitles[m[1]]; ok {
+					cur.title = t
+				}
+				sections = append(sections, cur)
+				continue
+			}
+			text, ok := printedText(f, line)
 			if !ok {
 				continue
 			}
-			if m := titleRE.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
-				cur.title = text
+			if titleRE.MatchString(strings.TrimSpace(line)) {
+				// #title[Title][The line under it]: the title is the first pair of brackets
+				cur.title, _, _ = strings.Cut(strings.TrimPrefix(strings.TrimSpace(line), "#title["), "]")
 			}
 			if phoneRE.MatchString(text) || webRE.MatchString(text) {
 				cur.items = append(cur.items, text)

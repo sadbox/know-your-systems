@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= Safe to eat, safe to drink
-#subtitle[What keeps, what to throw out, and how to make water safe]
+#title[Safe to eat, safe to drink][What keeps, what to throw out, and how to make water safe]
 
 == Food when the power is out
 #form-table(
@@ -17,7 +16,7 @@
 #warn[When in doubt, throw it out][
   Throw out meat, eggs, dairy and leftovers that have been above 40°F for more than 2 hours. Never taste food to test it.
 ]
-#options[Thermometers: #cb refrigerator, 40°F or below #cb each freezer, 0°F]
+#options[Thermometers: #cb[refrigerator, 40°F or below] #cb[each freezer, 0°F]]
 
 == Water you can drink
 #tip[Making water safe][

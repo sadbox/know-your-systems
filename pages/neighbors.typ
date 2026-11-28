@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= Neighbors & roads
-#subtitle[In a long outage, neighbors are the help that is already here.]
+#title[Neighbors & roads][In a long outage, neighbors are the help that is already here.]
 
 #note[Know your neighbors and work together. Trade phone numbers now, and agree who checks on whom.]
 
@@ -22,8 +21,8 @@
 #row[medical training #blank]
 
 == Roads
-#options[Our road is #cb town-maintained #cb Class 4 or private]
+#options[Our road is #cb[town-maintained] #cb[Class 4 or private]]
 #row[Driveway plowed by #blank phone #blank-long]
 #row[If our road or bridge is out, the other way out is #blank]
 #row[#blank]
-#options[#cb A fire truck or ambulance could get up our driveway in winter]
+#options[#cb[A fire truck or ambulance could get up our driveway in winter]]

@@ -251,21 +251,33 @@ func (b *builder) build() (map[string]int, error) {
 
 	// The files the team prints from: CMYK, imposed by Typst straight from the page files. The
 	// supply list needs no imposing. Then the pages one by one in screen colour, for stitching.
+	//
+	// strict: Typst is told to write PDF/A, which makes it refuse any character the fonts cannot
+	// draw (naming the file, the line and the character) where it would otherwise print an empty
+	// box. PDF/A does not take CMYK, so the check rides on the screen-colour run of the same
+	// words: every page in both wordings. The supply sheets get a run of their own for it.
 	compiles := []struct {
 		pageSet
-		file string
+		file   string
+		strict bool
 	}{
-		{pageSet{set: "interior", colour: "cmyk", layout: "sheets"}, out("interior")},
-		{pageSet{set: "cover", colour: "cmyk", layout: "sheets"}, out("cover")},
-		{pageSet{set: "supply", colour: "cmyk", layout: "pages"}, out("supply-list")},
-		{pageSet{set: "supply", home: true, colour: "rgb", layout: "pages"}, out("supply-list-letter")},
-		{pageSet{set: "cover", colour: "rgb", layout: "pages"}, work("cover-kit")},
-		{pageSet{set: "interior", colour: "rgb", layout: "pages"}, work("interior-kit")},
-		{pageSet{set: "cover", home: true, colour: "rgb", layout: "pages"}, work("cover-home")},
-		{pageSet{set: "interior", home: true, colour: "rgb", layout: "pages"}, work("interior-home")},
+		{pageSet{set: "interior", colour: "cmyk", layout: "sheets"}, out("interior"), false},
+		{pageSet{set: "cover", colour: "cmyk", layout: "sheets"}, out("cover"), false},
+		{pageSet{set: "supply", colour: "cmyk", layout: "pages"}, out("supply-list"), false},
+		{pageSet{set: "supply", home: true, colour: "rgb", layout: "pages"}, out("supply-list-letter"), false},
+		{pageSet{set: "cover", colour: "rgb", layout: "pages"}, work("cover-kit"), true},
+		{pageSet{set: "interior", colour: "rgb", layout: "pages"}, work("interior-kit"), true},
+		{pageSet{set: "cover", home: true, colour: "rgb", layout: "pages"}, work("cover-home"), true},
+		{pageSet{set: "interior", home: true, colour: "rgb", layout: "pages"}, work("interior-home"), true},
+		{pageSet{set: "supply", colour: "rgb", layout: "pages"}, work("supply-kit-check"), true},
+		{pageSet{set: "supply", home: true, colour: "rgb", layout: "pages"}, work("supply-home-check"), true},
 	}
 	for _, c := range compiles {
-		if _, err := b.run(b.typst, b.typstArgs("compile", pagesTyp, c.file, b.inputs(c.pageSet)...)...); err != nil {
+		args := b.typstArgs("compile", pagesTyp, c.file, b.inputs(c.pageSet)...)
+		if c.strict {
+			args = append(args, "--pdf-standard", "a-2b")
+		}
+		if _, err := b.run(b.typst, args...); err != nil {
 			return nil, fmt.Errorf("%s: %w", c.file, err)
 		}
 	}
@@ -323,7 +335,8 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 	}
 	// How much room each page has to spare (<fit>, measured with the stretching switched off),
 	// and everything too wide for its place (<wide>).
-	const query = `(fit: query(<fit>).map(it => it.value), wide: query(<wide>).map(it => (at: it.location().page(), ..it.value)))`
+	// A part that stretches to fill its sheet measures as nothing, so it reports its own height (<fit-extra>).
+	const query = `(fit: query(<fit>).map(it => it.value), wide: query(<wide>).map(it => (at: it.location().page(), ..it.value)), extra: query(<fit-extra>).map(it => (at: it.location().page(), ..it.value)))`
 	raw, err := b.run(b.typst, append(b.typstArgs("eval", "", "", b.inputs(s)...), "--in", pagesTyp, query)...)
 	if err != nil {
 		return 0, nil, fmt.Errorf("%s: %w", label, err)
@@ -338,12 +351,21 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 			Over float64
 			Text string
 		}
+		Extra []struct {
+			At    int
+			Extra float64
+		}
 	}
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return 0, nil, fmt.Errorf("%s: fit check: %w", label, err)
 	}
 	if len(m.Fit) == 0 {
 		return 0, nil, fmt.Errorf("%s: fit check: no measurements came back from Typst", label)
+	}
+	for _, e := range m.Extra {
+		if e.At >= 1 && e.At <= len(m.Fit) {
+			m.Fit[e.At-1].Spare -= e.Extra
+		}
 	}
 	var over []string
 	b.logf("%-16s %8s   (%s)", "page", "spare", label)

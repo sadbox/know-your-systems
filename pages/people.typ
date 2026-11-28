@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= People
-#subtitle[Who depends on us, where they are, and what they need]
+#title[People][Who depends on us, where they are, and what they need]
 
 == Where our people are
 #form-table(
@@ -14,7 +13,7 @@
 == Health and medical needs
 #row[Medicines we cannot miss #blank]
 #row[#blank]
-#row[#cb We keep two weeks extra #gap #cb Some must stay cold: #blank]
+#row[#cb[We keep two weeks extra] #gap #cb[Some must stay cold:] #blank]
 #note[Extra medicine is hard to get in a hurry. Ask your doctor and pharmacist ahead of time what they can do, then use the oldest first so none of it expires.]
 #row[Powered equipment (oxygen, CPAP) #blank Battery #blank-tiny hrs]
 #checklist[

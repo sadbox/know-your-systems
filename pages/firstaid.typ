@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= First aid
-#subtitle[When the roads are closed, help can be a long time coming.]
+#title[First aid][When the roads are closed, help can be a long time coming.]
 
 #row[Our first aid kit is kept #blank restocked on #blank-medium]
 

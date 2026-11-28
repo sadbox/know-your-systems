@@ -3,8 +3,8 @@ package main
 // The static website: one landing page with the home-print PDFs, and the print kit: every print
 // file, the paper we use and how we print and bind it, for anyone making copies for their town. Nothing is filled in online; the workbook has to work with the power and the
 // internet out. Text shared with the booklet (the intro, the three questions, how to use it, the
-// contents, the Vermont numbers, VT-Alert, the credit) is the booklet's own: shared/*.typ, read
-// by Typst and handed over as plain data (shared.go), so the site never drifts from the print.
+// contents, the Vermont numbers, VT-Alert, the credit) is the booklet's own: shared/text.toml,
+// which templates/site.html lays out (shared.go), so the site never drifts from the print.
 //
 //	<site>/index.html           landing page
 //	<site>/downloads/*.pdf      the two home-print PDFs
@@ -49,6 +49,7 @@ type siteData struct {
 	Workbook download
 	Supply   download
 	Kit      map[string]download // the print kit's files, by role
+	Shared   map[string]any      // shared/text.toml: the text the booklet shares with the site
 }
 
 func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) error {
@@ -57,8 +58,13 @@ func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) e
 	if err != nil {
 		return err
 	}
+	order, err := interiorOrder()
+	if err != nil {
+		return err
+	}
 	funcs := template.FuncMap{
-		"shared": text.html,
+		"stars":  func(s string) template.HTML { return stars(s, b.edition) },
+		"pageno": func(name string) (int, error) { return pageNumber(order, name) },
 		"kit":    kitCardOf,
 		"ccbysa": func() bool { return b.ccBySA },
 		// commitURL: the commit can be linked on GitHub (a clean commit, not "abc1234-dirty").
@@ -104,7 +110,7 @@ func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) e
 	}
 	data := siteData{
 		Edition: b.edition, URL: siteURL, Commit: commit, Built: time.Now().UTC().Format("2006-01-02"),
-		KitPath: kitPath, Repo: repoURL, RepoName: strings.TrimPrefix(repoURL, "https://"), Kit: map[string]download{},
+		KitPath: kitPath, Repo: repoURL, RepoName: strings.TrimPrefix(repoURL, "https://"), Kit: map[string]download{}, Shared: text,
 	}
 	if data.Workbook, err = pdf(name+"-workbook-letter.pdf", "downloads", ""); err != nil {
 		return err

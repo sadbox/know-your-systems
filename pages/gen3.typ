@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= Backup power
-#subtitle[What it will run, and the fuel for two weeks]
+#title[Backup power][What it will run, and the fuel for two weeks]
 
 == What it will run
 #note[Look up each one’s watts online by its model number, or use the figure for a similar one. A motor needs two to three times its running watts to start. Keep the total under your generator’s running watts, with room for the biggest motor to start.]

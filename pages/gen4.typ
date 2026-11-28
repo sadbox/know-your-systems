@@ -1,12 +1,11 @@
 #import "/typst/kit.typ": *
 
-= Backup power
-#subtitle[Making fuel last, upkeep, and a running log]
+#title[Backup power][Making fuel last, upkeep, and a running log]
 
 #tip[Stretch your fuel][
   Few homes can safely store two weeks of gasoline, so make it last. Run the generator in blocks, not around the clock: a few hours to pump water, warm the house and chill the freezer, then shut it off.
 ]
-#row[#cb Stored fuel is stabilized, and rotated every #blank-short months]
+#row[#cb[Stored fuel is stabilized, and rotated every] #blank-short months]
 
 == Upkeep
 #row[Oil type #blank Change it every #blank-short hours]

@@ -6,10 +6,10 @@
 
 == Hardware list
 #supply-columns[
-  #supply-section("Light and power", blank: 2)
-  #supply-section("Warmth and winter", blank: 1)
+  #supply-section(supply-list.light, blank: 2)
+  #supply-section(supply-list.warmth, blank: 1)
 ][
-  #supply-section("Tools and safety", blank: 3)
-  #supply-section("Vehicle", blank: 2)
+  #supply-section(supply-list.tools, blank: 3)
+  #supply-section(supply-list.vehicle, blank: 2)
 ]
 #sheet-foot[Know your systems · Local woodchuck know-how from central Vermont][knowyoursystems.org · info\@knowyoursystems.org][Sheet 2, front]

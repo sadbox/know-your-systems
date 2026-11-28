@@ -1,7 +1,6 @@
 #import "/typst/kit.typ": *
 
-= Our household
-#subtitle[Who lives here, how to find us, and where we stand]
+#title[Our household][Who lives here, how to find us, and where we stand]
 
 #row[911 address #blank]
 #row[How to find us, if you have never been here #blank]

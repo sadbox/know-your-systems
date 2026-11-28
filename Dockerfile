@@ -1,6 +1,6 @@
 # The one image the workbook is built with: the generator (kys), Typst (sets
-# the pages), Ghostscript (measures the toner each side takes) and poppler
-# (the visual diff). It is published as ghcr.io/sadbox/know-your-systems
+# the pages) and Ghostscript (measures the toner each side takes, and draws
+# the pages for the visual diff). It is published as ghcr.io/sadbox/know-your-systems
 # (.github/workflows/image.yaml), and ./kys runs it on a checkout: the pages,
 # fonts and artwork are read from the checkout, never from the image.
 #
@@ -14,9 +14,10 @@ COPY *.go ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /kys .
 
 FROM build AS test
-# The checks' tests (links, facts) read the pages themselves.
+# The tests read the pages and the website's templates themselves.
 COPY pages ./pages
 COPY shared ./shared
+COPY templates ./templates
 
 # Typst is the one static binary from its own image, pinned by version and
 # digest (Dependabot moves both). It sets every page from the fonts in
@@ -25,19 +26,19 @@ COPY shared ./shared
 FROM ghcr.io/typst/typst:0.15.1@sha256:032e292249bcd378480cc7c142cfa324b63ef8aadeb88d7e7230320c4c9c422f AS typst
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-# gs (the toner report and the black-only check on the cover), pdftoppm (the
-# visual diff) and CA certificates (the link check), at whatever version
-# Debian has when the image is built. None of them moves type on a page, so
-# they are not pinned: a pinned version disappears from Debian's archive the
-# day it is replaced.
+# gs (the toner report, the black-only check on the cover, and the pictures
+# for the visual diff) and CA certificates (the link check), at whatever
+# version Debian has when the image is built. Neither moves type on a page,
+# so they are not pinned: a pinned version disappears from Debian's archive
+# the day it is replaced.
 # hadolint ignore=DL3008
 RUN apt-get update \
- && apt-get install --yes --no-install-recommends ghostscript poppler-utils ca-certificates \
+ && apt-get install --yes --no-install-recommends ghostscript ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=typst /bin/typst /usr/local/bin/typst
 COPY --from=build /kys /usr/local/bin/kys
 LABEL org.opencontainers.image.source="https://github.com/sadbox/know-your-systems" \
-      org.opencontainers.image.description="Builds the Know Your Systems workbook: the kys generator with Typst, Ghostscript and poppler"
+      org.opencontainers.image.description="Builds the Know Your Systems workbook: the kys generator with Typst and Ghostscript"
 # The checkout is mounted at /work and the PDFs and site are written back
 # into it, so ./kys runs the container as the checkout's owner (--user).
 # Typst and Ghostscript get a writable home whoever that is.

@@ -1,10 +1,9 @@
 #import "/typst/kit.typ": *
 
-= Backup power
-#subtitle[Running it safely]
+#title[Backup power][Running it safely]
 
-#never[
-== Never #aside[generators kill with carbon monoxide]
+#never(aside: [generators kill with carbon monoxide])[
+== Never
 - *Never run it in a garage, basement, shed or porch,* even with the door open.
 - *Never wire it in yourself or plug it into a wall outlet.* Power fed back into the lines can kill the crew restoring your service.
 - *Never refuel it hot.* Let it cool first.
