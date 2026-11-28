@@ -9,7 +9,7 @@
 // team prints from are imposed by pages.typ itself (layout=sheets).
 #let layout = sys.inputs.at("layout", default: "proof")
 #let n = int(sys.inputs.at("pages", default: "24"))          // interior pages
-#let stock = rgb("#f9c995")                                  // the light orange cover stock, on screen
+#import "kit.typ": stock                                     // the light orange cover stock, on screen
 #let cover(i, scale: 1) = image(sys.inputs.cover, page: i, width: 5.5in * scale)
 #let inside(i, scale: 1) = image(sys.inputs.interior, page: i, width: 5.5in * scale)
 #let half = (width: 5.5in, height: 8.5in, margin: 0pt)

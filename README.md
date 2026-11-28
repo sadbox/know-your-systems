@@ -261,6 +261,7 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
   `shared/check-ups.typ`. `#own-rows(3)` adds blank tick-box rows for the household's own items, and
   `#fill-heading[Every]` is a heading the household finishes itself.
 - `#form-table(columns: …, header: …, …)` is a table with write-in cells; `blank-rows: 4` adds empty rows.
+  A cell written `tick` is a tick box in the middle of the cell.
 - `#cols[…][…]` sets two columns (`=== ` lines head them; `- ` lines are tick boxes). `#steps(6)` is
   numbered lines to write on. `#note[…]` is a line of smaller text. `#contact[Name][Number][…]` is an
   entry on the Who to call page.

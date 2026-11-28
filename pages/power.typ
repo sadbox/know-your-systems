@@ -13,16 +13,16 @@
 #form-table(
   columns: (2.25in, .82in, 1fr),
   header: ([What we count on], centred[Needs power?], [Our backup]),
-  [Water: well pump], [#cb[]], [],
-  [Heat: furnace, boiler, pellet stove], [#cb[]], [],
-  [Septic pump or sump pump], [#cb[]], [],
-  [Refrigerator and freezers], [#cb[]], [],
-  [Cooking], [#cb[]], [],
-  [Lights], [#cb[]], [],
-  [Phone and internet], [#cb[]], [],
-  [Medical equipment], [#cb[]], [],
-  [Garage door], [#cb[]], [],
-  [Barn: waterers, fence, milking], [#cb[]], [],
+  [Water: well pump], tick, [],
+  [Heat: furnace, boiler, pellet stove], tick, [],
+  [Septic pump or sump pump], tick, [],
+  [Refrigerator and freezers], tick, [],
+  [Cooking], tick, [],
+  [Lights], tick, [],
+  [Phone and internet], tick, [],
+  [Medical equipment], tick, [],
+  [Garage door], tick, [],
+  [Barn: waterers, fence, milking], tick, [],
 )
 #two-weeks[By day three the water, the freezer and the heat are all in trouble. Give every box you ticked an answer that lasts two weeks.]
 #warn[Downed lines][

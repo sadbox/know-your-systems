@@ -27,7 +27,10 @@
 // CMYK colour, and the cover's drawing comes from the black-only file art/prep_art.py makes
 // (picture(), below).
 #let black = if toner-black { cmyk(0%, 0%, 0%, 100%) } else { luma(0%) }
-#let paper = if toner-black { cmyk(0%, 0%, 0%, 0%) } else { white }   // no toner at all
+// The paper, for whatever lets it show through black: no toner at all in the files the team
+// prints from, white on screen, and on the proof's cover the tint that stands in for the stock.
+#let stock = rgb("#f9c995")     // the light orange cover stock, on screen
+#let paper = if toner-black { cmyk(0%, 0%, 0%, 0%) } else if cover and not home { stock } else { white }
 // The colours: screen colours in every file.
 #let accents = (green: rgb("#1f5a3c"), green2: rgb("#4a8457"), orange: rgb("#bf4d16"), blue: rgb("#1f4f7a"),
   gtint: rgb("#e8f1e6"), otint: rgb("#fdeee2"), btint: rgb("#e6eef6"), sand: rgb("#f6f1e4"))
@@ -204,6 +207,8 @@
 #let unit(body) = align(right + bottom, text(size: .86em, body) + h(3pt))     // a small label at the right of a cell
 #let pageno(n) = box(inset: (bottom: 1.5pt), bc(1.1em, weight: 800, fill: c.green, lh: 1, str(n)))
 #let centred(body) = box(width: 100%, align(center, body))
+// A tick box alone in a cell, in the middle of it.
+#let tick = grid.cell(align: center + horizon, inset: 0pt, square(12pt, weight: 1pt, radius: 1.5pt))
 #let form-table(columns: (), header: (), blank-rows: 0, total: false, ..cells) = {
   let n = columns.len()
   let cells = cells.pos() + ([],) * (blank-rows * n)
@@ -212,7 +217,7 @@
   part(above: .03in, blk(width: 100%, stroke: (top: 1pt + c.green), grid(
     columns: cols,   // a row is .245 in tall, and grows (never overlaps the next) if a cell wraps
     align: (x, y) => if y == 0 { left + horizon } else if x == 0 { left + bottom } else { center + bottom },
-    inset: (x, y) => if y == 0 { (top: .03in, bottom: .02in, left: if x == 0 { 0pt } else { .03in }) }
+    inset: (x, y) => if y == 0 { (top: .03in, bottom: .02in, left: if x == 0 { 0pt } else { .03in }, right: .03in) }   // so two headings never touch
                      else { (bottom: if x == 0 { 1.6pt } else { 1pt }, left: if x == 0 { 0pt } else { .02in }, right: .02in) },
     stroke: (x, y) => (
       bottom: if total and y == rows { 1pt + c.green } else { lines.rule },

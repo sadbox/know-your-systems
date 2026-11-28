@@ -1,6 +1,5 @@
 // The picture shown when someone shares a link to the site: 1200 x 630 px (exported at 72 px per inch).
 #import "kit.typ": *
-#let stock = rgb("#f9c995")
 #set page(width: 1200pt, height: 630pt, margin: (top: 46pt, right: 40pt, bottom: 0pt, left: 64pt), fill: stock)
 #set text(font: body-font, fill: luma(0), fallback: false)
 #grid(columns: (1fr, 470pt), rows: 100%,
