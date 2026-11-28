@@ -4,6 +4,5 @@
 art/groundhog-source.png binary
 assets/*.png binary
 assets/site/*.png binary
-assets/fonts/*.woff2 binary
 assets/fonts/*.ttf binary
 assets/*.jpg binary

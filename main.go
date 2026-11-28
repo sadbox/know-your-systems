@@ -335,8 +335,9 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 	}
 	// How much room each page has to spare (<fit>, measured with the stretching switched off),
 	// and everything too wide for its place (<wide>).
-	// A part that stretches to fill its sheet measures as nothing, so it reports its own height (<fit-extra>).
-	const query = `(fit: query(<fit>).map(it => it.value), wide: query(<wide>).map(it => (at: it.location().page(), ..it.value)), extra: query(<fit-extra>).map(it => (at: it.location().page(), ..it.value)))`
+	// And the guard on the sharing of spare room: the two marks at the end of each booklet page
+	// (<share>, typst/page.typ), and the pages that give all their spare room to one place (<grows>).
+	const query = `(fit: query(<fit>).map(it => it.value), wide: query(<wide>).map(it => (at: it.location().page(), ..it.value)), share: query(<share>).map(it => (at: it.location().page(), ..it.value)), grows: query(<grows>).map(it => it.location().page()))`
 	raw, err := b.run(b.typst, append(b.typstArgs("eval", "", "", b.inputs(s)...), "--in", pagesTyp, query)...)
 	if err != nil {
 		return 0, nil, fmt.Errorf("%s: %w", label, err)
@@ -351,21 +352,17 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 			Over float64
 			Text string
 		}
-		Extra []struct {
-			At    int
-			Extra float64
+		Share []struct {
+			At int
+			Y  float64
 		}
+		Grows []int
 	}
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return 0, nil, fmt.Errorf("%s: fit check: %w", label, err)
 	}
 	if len(m.Fit) == 0 {
 		return 0, nil, fmt.Errorf("%s: fit check: no measurements came back from Typst", label)
-	}
-	for _, e := range m.Extra {
-		if e.At >= 1 && e.At <= len(m.Fit) {
-			m.Fit[e.At-1].Spare -= e.Extra
-		}
 	}
 	var over []string
 	b.logf("%-16s %8s   (%s)", "page", "spare", label)
@@ -380,7 +377,31 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 			over = append(over, fmt.Sprintf("%s (%s): a row runs %.2fin off the side (%q)", m.Fit[w.At-1].Page, label, w.Over, w.Text))
 		}
 	}
+	marks := map[int][]float64{}
+	for _, sh := range m.Share {
+		marks[sh.At] = append(marks[sh.At], sh.Y)
+	}
+	grows := map[int]bool{}
+	for _, at := range m.Grows {
+		grows[at] = true
+	}
+	for i, f := range m.Fit {
+		if swallowed(f.Spare, marks[i+1], grows[i+1]) {
+			over = append(over, fmt.Sprintf("%s (%s): the page has %.2fin to spare, but one part of it has taken all of that and pushed what follows off the page. A block in typst/kit.typ has to be built from blk or part; a page file should not use #block.", f.Page, label, f.Spare))
+		}
+	}
 	return len(m.Fit), over, nil
+}
+
+// swallowed reports whether a page's spare room went to one block instead of being shared between
+// its parts. marks are where the two marks at the end of the page landed: a share of the spare
+// room apart on a sound page (a page has a few dozen parts at most), on the same spot when
+// something took it all. A page that uses #grow shares nothing, and a full page has nothing to share.
+func swallowed(spare float64, marks []float64, grows bool) bool {
+	if len(marks) != 2 || grows || spare < 0.03 {
+		return false
+	}
+	return (marks[1]-marks[0])*200 < spare
 }
 
 // typstArgs is a typst command on this checkout: only the bundled fonts, never the machine's, so

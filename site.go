@@ -79,8 +79,8 @@ func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) e
 			return err
 		}
 	}
-	// Fonts (the web's .woff2 files; the .ttf ones are the print's) and their licences, artwork, and
-	// the stylesheet are copied as they are.
+	// Fonts (the same files the print is set from) and their licences, artwork, and the stylesheet
+	// are copied as they are.
 	fonts, err := filepath.Glob(filepath.Join(fontDir, "*"))
 	if err != nil {
 		return err
@@ -93,9 +93,7 @@ func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) e
 		filepath.Join(assetDir, "site", "apple-touch.png"): "assets/apple-touch.png",
 	}
 	for _, f := range fonts {
-		if filepath.Ext(f) != ".ttf" {
-			copies[f] = filepath.Join("assets/fonts", filepath.Base(f))
-		}
+		copies[f] = filepath.Join("assets/fonts", filepath.Base(f))
 	}
 	// pdf copies one PDF from outDir into the site under sub, and describes it for a page in dir
 	// (rel is that page's path back to the site root).

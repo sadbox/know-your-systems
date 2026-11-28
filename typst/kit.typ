@@ -143,7 +143,7 @@
 #let blank-medium = rule-box(.95in)
 #let blank-long = rule-box(1.35in)
 #let gap = h(.06in)                                   // a little extra room between two parts of a row
-#let grow = v(1000fr)                                 // (nearly) all of the page's spare room goes here
+#let grow = v(1000fr) + place([#metadata(none)<grows>])   // (nearly) all of the page's spare room goes here
 #let kit(body) = if home { [] } else { body }         // words for the printed kit only
 #let home-only(body) = if home { body } else { [] }   // words for the home-print edition only
 #let note(body) = part(below: .025in, tx(.93em, lh: 1.25, fill: c.soft, body))
@@ -346,25 +346,22 @@
 // some blank rows. With none: a headed run of blank rows.
 #let supply-section(section, blank: 0) = {
   show heading.where(level: 2): it => supply-head(it.body)
-  show list: it => it.children.map(item => supply-row(item.body)).join(v(1fr))
+  show list: it => it.children.map(item => supply-row(item.body)).join()
   if section == none { supply-head([~]) } else { section }
-  for i in range(blank) { if i > 0 or section != none { v(1fr) }; supply-row([~]) }
+  range(blank).map(_ => supply-row([~])).join()
 }
-// The two columns of a list side. They run to the foot of the sheet, and the rows of a column
-// share whatever room is left over. A stretchy block measures as nothing, so the columns report
-// their own natural height (<fit-extra>) for the fit check to count.
-#let sheet-width = 8.5in - 2 * .46in
+// The two columns of a list side. Every row is the same height on every side; the blank rows at
+// the end of each section are what bring the two columns out even and close to the foot.
 #let supply-columns(first, second) = {
   let column(body) = {
     set block(spacing: 0pt)
     show heading: it => pad(top: .07in, h2(it.body, size: 15pt))   // "== Medical list" above a column's sections
     body
   }
-  let both = grid(columns: (1fr, 1fr), column-gutter: .32in, column(first), column(second))
-  context [#metadata((extra: measure(width: sheet-width, both).height / 1in))<fit-extra>]
-  blk(width: 100%, height: 1fr, both)
+  part(grid(columns: (1fr, 1fr), column-gutter: .32in, column(first), column(second)))
 }
-#let sheet-foot(start, web, end) = part(above: .1in, blk(width: 100%, stroke: (top: .5pt + c.rule), inset: (top: .06in),
+// The line at the foot of a sheet, whatever room is left above it.
+#let sheet-foot(start, web, end) = v(1fr) + part(above: .1in, blk(width: 100%, stroke: (top: .5pt + c.rule), inset: (top: .06in),
   grid(columns: (auto, 1fr, auto), align: (left + horizon, center + horizon, right + horizon),
     bc(7.6pt, weight: 600, tracking: .13em, fill: c.grey, lh: 1, start),
     bc(8.2pt, weight: 600, tracking: .04em, fill: c.grey, up: false, lh: 1, web),

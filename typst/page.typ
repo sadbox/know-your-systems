@@ -62,7 +62,13 @@
       // The natural height: measured with no height to fill, shares of spare room come to nothing.
       let used = measure(width: size.width, block(width: 100%, body)).height
       [#metadata((page: p.id, spare: (room - used) / 1in))<fit>]
-      block(width: 100%, height: room, spacing: 0pt, body)
+      // The guard on that sharing. After the last part come two marks, each a block of no height,
+      // so a share of the spare room lies between them. If a block somewhere took the page's spare
+      // room for itself (it was not built from blk, kit.typ), nothing is left to share and the two
+      // marks land on the same spot, which the generator reports. A sheet shares nothing, so it
+      // carries no marks.
+      let mark = block(width: 100%, height: 0pt, context [#metadata((y: here().position().y / 1in))<share>])
+      block(width: 100%, height: room, spacing: 0pt, body + if not sheet { mark + mark })
       if foot != none { v(.06in); block(spacing: 0pt, foot) }
     })
   })

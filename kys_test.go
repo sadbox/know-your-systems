@@ -140,6 +140,26 @@ func TestParseInk(t *testing.T) {
 	}
 }
 
+func TestSwallowed(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		spare float64
+		marks []float64
+		grows bool
+		want  bool
+	}{
+		{"a sound page: the marks are a share apart", 0.32, []float64{7.781, 7.8}, false, false},
+		{"one block took it all: the marks coincide", 0.45, []float64{7.8, 7.8}, false, true},
+		{"a full page has nothing to share", 0.01, []float64{7.8, 7.8}, false, false},
+		{"a page that uses #grow", 0.28, []float64{7.68, 7.68}, true, false},
+		{"a sheet carries no marks", 0.25, nil, false, false},
+	} {
+		if got := swallowed(c.spare, c.marks, c.grows); got != c.want {
+			t.Errorf("%s: swallowed = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
 func TestStampSeesASave(t *testing.T) {
 	t.Chdir(t.TempDir())
 	if err := os.MkdirAll("pages", 0o755); err != nil {
