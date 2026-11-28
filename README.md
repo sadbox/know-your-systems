@@ -44,7 +44,8 @@ or the package is not public, it builds the image from the checkout instead, whi
 first time. `.github/workflows/image.yaml` publishes it on merge. The GHCR package has to be set to
 public once, by hand, after its first publish.
 
-To update Typst: move the `typst` image's version and digest in the `Dockerfile` (Dependabot proposes it).
+To update Typst: move the `typst` image's version and digest in the `Dockerfile`. Dependabot proposes it in a
+pull request of its own, which a person merges after reading its visual diff.
 CI builds the workbook with the new image and the visual diff shows what it changed. Ghostscript comes
 from Debian at whatever version it has when the image is built: it measures and draws pages, and never
 moves type on one.

@@ -10,7 +10,10 @@ updates:
     cooldown:
       default-days: 3
 
-  # The image's Go, Typst and Debian (Dockerfile).
+  # The image's Go, Typst and Debian (Dockerfile). Typst is a pull request of its own: its
+  # version is what a page's layout depends on, and the dep-review gate sends any change to an
+  # image outside its list to a person, who reads the PR's visual diff. Apart from it, a Typst
+  # bump waiting for that person does not hold back Go and Debian.
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -18,8 +21,11 @@ updates:
     cooldown:
       default-days: 3
     groups:
+      typst:
+        patterns: ["*typst*"]
       docker:
         patterns: ["*"]
+        exclude-patterns: ["*typst*"]
 
   # No module dependencies today (standard library only); this keeps the go
   # line current and covers any that are added.

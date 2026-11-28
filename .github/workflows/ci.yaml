@@ -9,8 +9,10 @@ on:
 permissions:
   contents: read
 
+# A PR's new run cancels the one it supersedes; a push to main is a group of its own and is
+# never cancelled or displaced (sadbox/ci STANDARDS.md).
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
