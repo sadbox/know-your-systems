@@ -103,6 +103,7 @@ ol.how li{margin:.5rem 0}
 .contact.towns{border-left-color:var(--green)}
 .contact h3{margin-top:0}
 .contact.towns p{margin:.3rem 0 1rem}
+.contact.towns .n{margin:.8rem 0 0}   /* a note under the button: room above it, none below */
 .btn.alt.mail{font-family:var(--head);text-transform:uppercase;letter-spacing:.08em;font-size:1.2rem}
 
 /* ---------- print-at-home cards ---------- */
