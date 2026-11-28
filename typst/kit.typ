@@ -339,10 +339,10 @@
 #let supply-own = supply-note(words(shared.supply-list.own))
 // Rows of the list, one to an item: a tick box, the words, a box for the date. A row is as tall as
 // a date box and the clear space around it (taller if the words need it), with everything in it
-// centred. The rule runs along the bottom of the row, under the words only, so it sits the same
-// distance below every date box and never comes near one.
+// centred. The rule runs along the bottom of the whole row, so it sits midway between one date
+// box and the next.
 #let supply-rows(items) = grid(columns: (sup.tick, 1fr, sup.dcol), align: horizon,
-  stroke: (x, y) => if x == 1 { (bottom: lines.rule) },
+  stroke: (bottom: lines.rule),
   ..items.map(item => (
     square(sup.tbox, weight: 1.1pt, radius: 2pt),
     blk(width: 100%, inset: (y: .03in + .07em), {
@@ -352,9 +352,10 @@
     }),
     align(right, pad(y: sup.dgap / 2, box(width: sup.dw, height: sup.dbox, stroke: lines.write, radius: 2pt, fill: paper))),
   )).flatten())
+// The head of a section: its name, and "Date" over the date boxes, on a rule as wide as the rows.
 #let supply-head(heading) = pad(top: .06in, grid(columns: (sup.tick, 1fr, sup.dcol - sup.dw, sup.dw), align: bottom,
-  [], blk(width: 100%, inset: (bottom: .015in + 2pt), stroke: (bottom: .75pt + c.green2), bc(11.6pt, tracking: .05em, fill: c.green, heading)),
-  [], align(center, pad(bottom: .015in + 2pt, bc(8.6pt, tracking: .07em, [Date])))))
+  inset: (bottom: .015in + 2pt), stroke: (bottom: .75pt + c.green2),
+  [], bc(11.6pt, tracking: .05em, fill: c.green, heading), [], align(center, bc(8.6pt, tracking: .07em, [Date]))))
 // One section of the supply list: a block from shared/supply-list.typ (supply-list.food), then
 // some blank rows. With none: a headed run of blank rows.
 #let supply-section(section, blank: 0) = {
