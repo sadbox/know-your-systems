@@ -72,6 +72,8 @@ main{padding-bottom:3rem}
 @media (min-width:860px){
   .cover-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end;padding-top:2.25rem;gap:2rem}
   .art{margin-bottom:0}
+  /* Beside the drawing, the words end on the bar: give them the room the first section has under it. */
+  .cover-text{padding-bottom:2.67rem}
 }
 
 /* ---------- shared blocks from the booklet ---------- */
