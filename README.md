@@ -135,6 +135,10 @@ The print kit page (`site-kit` in `templates/site.html`) is the full how-to; kee
 
 All content sits at least 0.3 in from the sheet edges, so an ordinary office printer will not clip it.
 
+The interior and the supply list are CMYK (see Colour, above), so on a screen their colours can look
+dull or a little off. Judge colour from a printed sheet; read and check pages on screen in the proof.
+The print kit page says the same.
+
 ## The laminated supply list
 
 Two letter sheets travel with the booklet. The supply list is on these sheets only; the booklet does not
