@@ -11,8 +11,8 @@
 
 == Go room to room
 #form-table(
-  columns: (2.25in, .82in, 1fr),
-  header: ([What we count on], centred[Needs power?], [Our backup]),
+  columns: (2.25in, auto, 1fr),
+  header: ([What we count on], [Needs power?], [Our backup]),
   [Water: well pump], tick, [],
   [Heat: furnace, boiler, pellet stove], tick, [],
   [Septic pump or sump pump], tick, [],
