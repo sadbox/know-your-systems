@@ -9,23 +9,32 @@
 //   rgb   for the files people read on a screen or print at home (the proof and the home-print
 //         editions): screen colours look the same in every viewer, and desk printers expect them.
 // On the cover everything is black and panels are outlines.
+//
+// Typst writes a CMYK colour as toner amounts and nothing else. A grey (luma) or a PNG it tags as
+// screen colour, which a printer may build from all four toners. So in cmyk every colour here is
+// CMYK, and the artwork comes from the CMYK files art/prep_art.py makes (picture(), below).
 #let K(p) = if colour-model == "rgb" { luma(100% - p) } else { cmyk(0%, 0%, 0%, p) }
+#let black = K(100%)     // black toner alone in cmyk; in rgb, screen black
+#let paper = if colour-model == "rgb" { white } else { cmyk(0%, 0%, 0%, 0%) }   // no toner at all
 #let c = if cover {
-  (ink: luma(0), line: luma(0), green: luma(0), green2: luma(0), orange: luma(0), blue: luma(0),
+  (ink: black, line: black, green: black, green2: black, orange: black, blue: black,
    gtint: none, otint: none, btint: none, sand: none,
-   grey: luma(0), soft: luma(0), rule: luma(0), faint: luma(0), paper: white)
+   grey: black, soft: black, rule: black, faint: black, paper: paper)
 } else if colour-model == "rgb" {
   (ink: rgb("#1b1b1b"), line: rgb("#3a3a3a"),
    green: rgb("#1f5a3c"), green2: rgb("#4a8457"), orange: rgb("#bf4d16"), blue: rgb("#1f4f7a"),
    gtint: rgb("#e8f1e6"), otint: rgb("#fdeee2"), btint: rgb("#e6eef6"), sand: rgb("#f6f1e4"),
-   grey: rgb("#555"), soft: rgb("#2c2c2c"), rule: rgb("#9a9a9a"), faint: rgb("#c9c9c9"), paper: white)
+   grey: rgb("#555"), soft: rgb("#2c2c2c"), rule: rgb("#9a9a9a"), faint: rgb("#c9c9c9"), paper: paper)
 } else {
   (ink: K(100%), line: K(77%),
    green: cmyk(66%, 0%, 33%, 65%), green2: cmyk(44%, 0%, 34%, 48%),
    orange: cmyk(0%, 60%, 88%, 25%), blue: cmyk(74%, 35%, 0%, 52%),
    gtint: cmyk(4%, 0%, 5%, 5%), otint: cmyk(0%, 6%, 11%, 1%), btint: cmyk(6%, 3%, 0%, 4%), sand: cmyk(0%, 2%, 7%, 4%),
-   grey: K(67%), soft: K(83%), rule: K(40%), faint: K(21%), paper: white)
+   grey: K(67%), soft: K(83%), rule: K(40%), faint: K(21%), paper: paper)
 }
+
+// The artwork assets/<name>: as toner amounts for the print files, as a see-through PNG for the screen.
+#let picture(name, ..args) = image("/assets/" + name + if colour-model == "cmyk" { "-cmyk.jpg" } else { ".png" }, ..args)
 
 // ---------- type ----------
 // Sizes in em are multiples of the page's body size (page.typ sets it: 11 pt in the booklet), so one
@@ -75,7 +84,7 @@
   place(line(start: (.0152in, .0152in), end: (.0798in, .0798in), stroke: s))
   place(line(start: (.0798in, .0152in), end: (.0152in, .0798in), stroke: s))
 })
-#let square(size, weight: .8pt, radius: 1pt) = box(width: size, height: size, stroke: weight + c.ink, radius: radius, fill: if cover { none } else { white })
+#let square(size, weight: .8pt, radius: 1pt) = box(width: size, height: size, stroke: weight + c.ink, radius: radius, fill: if cover { none } else { paper })
 // A tick box in running text or in a row.
 #let cb = [#box(baseline: 1.1pt, inset: (right: 2.6pt), square(9.2pt))<kys-cb>]
 
@@ -323,13 +332,13 @@
 }
 
 // ---------- page 1 ----------
-#let first-title(eyebrow, title, art: "groundhog-spot.png") = [#block(width: 100%, stroke: (bottom: 2pt + c.green),
+#let first-title(eyebrow, title, art: "groundhog-spot") = [#block(width: 100%, stroke: (bottom: 2pt + c.green),
   grid(columns: (1fr, 1.17in), column-gutter: .1in, align: bottom,
     pad(bottom: .07in, {
       block(below: .04in + .1in, bc(.86em, tracking: .16em, fill: c.orange, lh: 1, eyebrow))
       display(30pt, .92, fill: c.green, title)
     }),
-    pad(top: -.12in, right: -.02in, bottom: .02in, image("/assets/" + art, width: 100%))))<kys-hd>]
+    pad(top: -.12in, right: -.02in, bottom: .02in, picture(art, width: 100%))))<kys-hd>]
 
 // ---------- the cover ----------
 #let made-in(body) = block(width: 100%, stroke: (top: 3pt + c.ink), inset: (top: .09in),
@@ -341,7 +350,7 @@
   one-line(display(27.5pt, 1, tracking: .035em, fill: c.paper, big))
 }))
 #let cover-line(body) = pad(top: .08in, text(size: 10.4pt, body))
-#let art(file, width: 90%) = align(center, image("/assets/" + file, width: width))
+#let art(name, width: 90%) = align(center, picture(name, width: width))
 #let bar(web, body) = pad(x: -.02in, block(width: 100%, fill: c.ink, inset: (x: .1in, y: .1in), grid(columns: (auto, 1fr), align: (left + bottom, right + bottom),
   bc(12pt, tracking: .05em, fill: c.paper, up: false, lh: 1, web), bc(7.7pt, weight: 600, tracking: .09em, fill: c.paper, lh: 1, body))))
 // The back cover's 911 line.
@@ -369,12 +378,12 @@
 // The top of a side. The team punches a grommet through the top-left corner of each laminated
 // sheet (seen from the front), so on a front the heading starts to the right of it; on a back,
 // where that corner is top right, the woodchuck moves to the left and the heading follows it.
-#let supply-top(eyebrow, title, art: "groundhog-spot.png", back: false) = {
+#let supply-top(eyebrow, title, art: "groundhog-spot", back: false) = {
   let words = {
     block(below: .05in + 6pt, bc(9pt, tracking: .16em, fill: c.orange, lh: 1, eyebrow))
     pad(bottom: .04in, display(30pt, .95, tracking: .012em, fill: c.green, title))
   }
-  let chuck = pad(top: -.2in, image("/assets/" + art, width: .92in))
+  let chuck = pad(top: -.2in, picture(art, width: .92in))
   [#block(width: 100%, stroke: (bottom: 2.5pt + c.green), inset: (bottom: .05in),
     if back { grid(columns: (auto, 1fr), column-gutter: .16in, align: bottom, chuck, words) }
     else { grid(columns: (1fr, auto), column-gutter: .1in, align: bottom, pad(left: .44in, words), chuck) })<kys-hd>]
@@ -389,7 +398,7 @@
     item
     if keeps != none { [ ]; text(size: 9.2pt, style: "italic", fill: K(73%), keeps) }
   }),
-  align(right, pad(y: sup.dgap / 2, box(width: sup.dw, height: sup.dbox, stroke: .8pt + K(53%), radius: 2pt, fill: white))))
+  align(right, pad(y: sup.dgap / 2, box(width: sup.dw, height: sup.dbox, stroke: .8pt + K(53%), radius: 2pt, fill: paper))))
 #let supply-head(title) = pad(top: .06in, grid(columns: (sup.tick, 1fr, sup.dcol - sup.dw, sup.dw), align: bottom,
   [], block(width: 100%, inset: (bottom: .015in + 2pt), stroke: (bottom: .75pt + c.green2), bc(11.6pt, tracking: .05em, fill: c.green, title)),
   [], align(center, pad(bottom: .015in + 2pt, bc(8.6pt, tracking: .07em, fill: c.grey, [Date])))))

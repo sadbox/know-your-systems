@@ -2,11 +2,11 @@ package main
 
 // Checks that run beside the build (.github/workflows):
 //
-//	-diff OLD   what a change did to the printed pages: every PDF in OLD against the same one in
-//	            -out, page by page, as pictures (ci.yaml, on every pull request)
-//	-links      every web address the print shows still answers (checks.yaml, monthly)
-//	-facts      the checklist of every phone number and web address in the print, for a person
-//	            to re-verify before the fall reprint (checks.yaml, each September)
+//	kys diff OLD   what a change did to the printed pages: every PDF in OLD against the same one
+//	               in ./out, page by page, as pictures (ci.yaml, on every pull request)
+//	kys links      every web address the print shows still answers (checks.yaml, monthly)
+//	kys facts      the checklist of every phone number and web address in the print, for a person
+//	               to re-verify before the fall reprint (checks.yaml, each September)
 
 import (
 	"fmt"
@@ -24,7 +24,7 @@ import (
 	"time"
 )
 
-// ---------- -diff ----------
+// ---------- diff ----------
 
 // visualDiff rasterizes every PDF that both oldDir and newDir hold (pdftoppm, 50 dpi), compares
 // them page by page, and writes a picture of each page that changed into outDir: the old page,
@@ -178,7 +178,7 @@ func sameColor(a, b color.Color) bool {
 	return ar == br && ag == bg && ab == bb && aa == ba
 }
 
-// ---------- -links ----------
+// ---------- links ----------
 
 // webRE finds a web address written in the print: a host under .gov, .org or .com, with or
 // without a path, as the workbook prints them (vtalert.gov, dcf.vermont.gov/benefits/fuel). An
@@ -323,7 +323,7 @@ func fetch(c *http.Client, url string) (int, error) {
 	return resp.StatusCode, nil
 }
 
-// ---------- -facts ----------
+// ---------- facts ----------
 
 var (
 	phoneRE = regexp.MustCompile(`\b(?:\d{3}-\d{3}-\d{4}|\d-\d-\d)\b`)
@@ -387,7 +387,7 @@ func factsChecklist(edition string) (string, error) {
 	fmt.Fprintf(&b, "Before the fall reprint, check every phone number and web address in the workbook and the supply list (%s edition). Call or open each one, and check that the words around it still hold: names, hours, rules, deadlines. Fix what changed in `pages/` and `shared/`, and tick each box as you go.\n\n", edition)
 	b.WriteString("- [ ] `EDITION`: the new edition's month and year\n")
 	b.WriteString("- [ ] The monthly link check has been passing (Actions → checks)\n")
-	b.WriteString("- [ ] Typst in `base/Dockerfile`: move it to a recent release (and `SNAPSHOT`, `GHOSTSCRIPT` and `POPPLER` to a recent snapshot), and check the visual diff on that pull request\n\n")
+	b.WriteString("- [ ] Typst in the `Dockerfile`: move it to a recent release, and check the visual diff on that pull request\n\n")
 	for _, s := range sections {
 		if len(s.items) == 0 {
 			continue
@@ -402,25 +402,4 @@ func factsChecklist(edition string) (string, error) {
 		b.WriteString("\n")
 	}
 	return b.String(), nil
-}
-
-// runCheck runs the check a flag asked for, if any, and reports whether one ran.
-func runCheck(diffOld, diffOut, outDir, edition string, links, facts bool) (bool, error) {
-	switch {
-	case diffOld != "":
-		summary, err := visualDiff(diffOld, outDir, diffOut)
-		if err == nil {
-			fmt.Print(summary)
-		}
-		return true, err
-	case links:
-		return true, checkLinks()
-	case facts:
-		s, err := factsChecklist(edition)
-		if err == nil {
-			fmt.Print(s)
-		}
-		return true, err
-	}
-	return false, nil
 }

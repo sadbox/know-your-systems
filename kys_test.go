@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func sharedFixture(t *testing.T) *sharedText {
@@ -113,27 +114,34 @@ func TestParseInk(t *testing.T) {
 	}
 }
 
-func TestFixID(t *testing.T) {
-	dir := t.TempDir()
-	write := func(name, id string) string {
-		p := filepath.Join(dir, name)
-		if err := os.WriteFile(p, []byte("%PDF-1.7\nbody\ntrailer << /ID [<"+id+"><"+id+">] >>\n%%EOF\n"), 0o644); err != nil {
+func TestStampSeesASave(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := os.MkdirAll("pages", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(name, text string, at time.Time) {
+		t.Helper()
+		p := filepath.Join("pages", name)
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		return p
-	}
-	a, b := write("a.pdf", "6ABF7ABD116E522DDBCDC8097AEF6784"), write("b.pdf", "93482019DE0FCA0EFA2C6D1022489703")
-	for _, p := range []string{a, b} {
-		if err := fixID(p); err != nil {
+		if err := os.Chtimes(p, at, at); err != nil {
 			t.Fatal(err)
 		}
 	}
-	da, _ := os.ReadFile(a)
-	db, _ := os.ReadFile(b)
-	if string(da) != string(db) {
-		t.Errorf("two files that differ only in /ID still differ:\n%s\n%s", da, db)
+	t0 := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	write("water.typ", "one", t0)
+	a := stamp()
+	if b := stamp(); b != a {
+		t.Errorf("stamp changed with nothing saved: %v then %v", a, b)
 	}
-	if strings.Contains(string(da), "6ABF7ABD") || len(da) != len("%PDF-1.7\nbody\ntrailer << /ID [<6ABF7ABD116E522DDBCDC8097AEF6784><6ABF7ABD116E522DDBCDC8097AEF6784>] >>\n%%EOF\n") {
-		t.Errorf("fixID left %s", da)
+	write("water.typ", "two", t0.Add(time.Second))
+	b := stamp()
+	if b == a {
+		t.Error("stamp did not change when a file was saved")
+	}
+	write("food.typ", "new", t0)
+	if c := stamp(); c == b {
+		t.Error("stamp did not change when a file was added")
 	}
 }

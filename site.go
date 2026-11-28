@@ -51,7 +51,8 @@ type siteData struct {
 	Kit      map[string]download // the print kit's files, by role
 }
 
-func (b *builder) writeSite(dir, name, siteURL, commit string, sides map[string]int) error {
+func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) error {
+	name := b.name
 	text, err := b.sharedText()
 	if err != nil {
 		return err

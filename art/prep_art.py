@@ -8,6 +8,10 @@ Output: assets/groundhog-cover.png  ink only, as black with transparency, croppe
                                     enlarged so edges stay crisp at 4.6 in wide. Unprinted areas are
                                     transparent, so the cover stock shows through.
         assets/groundhog-spot.png   the animal alone, softly faded at the edges, in the inside-page green.
+        assets/groundhog-cover-cmyk.jpg, groundhog-spot-cmyk.jpg
+                                    the same two for the files the team prints from, as toner amounts
+                                    (CMYK) on white: the cover in black toner alone, the spot in the
+                                    kit's green. A PNG cannot say which toners to use; these can.
         assets/site/favicon.png, apple-touch.png   the spot on the cover colour, for the website
 Run   : uv run art/prep_art.py
 """
@@ -48,6 +52,17 @@ fade = np.clip((1.0 - r) / 0.28, 0, 1)
 spot[..., 3] = (spot[..., 3] * fade).astype(np.uint8)
 Image.fromarray(spot).save(os.path.join(here, '..', 'assets', 'groundhog-spot.png'), optimize=True)
 print('cover', cover.shape[1], 'x', cover.shape[0], ' spot', w, 'x', h)
+
+# for print: the amount of ink (the alpha) times a toner mix, on unprinted white
+def toner(rgba, mix, name, quality):
+    a = rgba[..., 3].astype(np.float32) / 255.0
+    out = np.zeros(rgba.shape[:2] + (4,), np.uint8)
+    for i, pct in enumerate(mix):
+        out[..., i] = np.round(a * pct * 2.55).astype(np.uint8)
+    Image.fromarray(out, 'CMYK').save(os.path.join(here, '..', 'assets', name), quality=quality, subsampling=0, optimize=True)
+
+toner(cover, (0, 0, 0, 100), 'groundhog-cover-cmyk.jpg', 97)    # black toner only; hard edges, so little compression
+toner(spot, (66, 0, 33, 65), 'groundhog-spot-cmyk.jpg', 88)     # the green in typst/kit.typ: keep the two the same
 
 # website icons: the spot on the cover colour, square
 os.makedirs(os.path.join(here, '..', 'assets', 'site'), exist_ok=True)

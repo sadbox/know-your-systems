@@ -10,38 +10,49 @@ Commission (TRORC). Written by James McGuire, Brenda Field, Ari Lattanzi and Bra
 
 ## Build
 
-    ./build                           # the PDFs to ./out and the website to ./site, in the pinned container
+    ./build                           # the PDFs to ./out and the website to ./site
+    ./kys serve                       # the same, at http://localhost:8080, rebuilt whenever you save a file
 
-Needs Docker. `./build` builds the `Dockerfile` (the generator) on the base image (`base/Dockerfile`: Debian
-with a pinned Typst and Ghostscript) and runs it on this checkout, exactly as CI and the website's deploy do.
+Needs Docker, and nothing else. Both run one image, `ghcr.io/sadbox/know-your-systems` (the `Dockerfile`:
+the generator, Typst and Ghostscript), on this checkout, exactly as CI and the website's deploy do.
 Arguments pass through, e.g. `./build -edition "March 2027"`.
+
+`./kys` runs any of the generator's commands in that image:
+
+| Command | What it does |
+|---|---|
+| `./kys pdf` | The six PDFs, into `./out`. |
+| `./kys site` | The PDFs and the website, into `./site`. `./build` is this, with the commit and its date filled in. |
+| `./kys serve` | Builds the website and serves it on this computer only, at http://localhost:8080 (`KYS_PORT=9000 ./kys serve` for another port). Save a page file and it rebuilds in a few seconds; refresh the browser to see it. The proof is at `/print-kit/`. A mistake, or a page that no longer fits, is reported in the terminal and the last good build stays up. For looking at a change, not for hosting the site. |
+| `./kys diff OLD` | Compares every PDF in the directory `OLD` with the same one in `./out`, page by page. |
+| `./kys links` | Fetches every web address the print shows. |
+| `./kys facts` | Lists every printed phone number and web address, to re-verify. |
+
+`./kys pdf -h` and the like list a command's options: `-edition "March 2027"` (the back-cover credit;
+default: the `EDITION` file), `-allow-overflow` (while editing: build even if a page does not fit),
+`-cc-by-sa` (the CC BY-SA 4.0 notice and the website's link to the source; off until every author agrees),
+and for the website `-site-url https://example.org/` (another address, for the link-preview tags).
 
 The pages are written in [Typst](https://typst.app) markup. Typst sets them from the fonts in
 `assets/fonts` and nothing else on the machine, so a page that fits here fits everywhere. The PDFs carry
 the commit's date, not the build's, so building a commit twice gives the same files.
 
-The base image is `ghcr.io/sadbox/know-your-systems-base` (public), tagged from `base/Dockerfile` itself
-(`base/tag`: the Typst version and a hash of the file). `./kys` pulls it from GHCR, and that is the
-only way it gets it. No login is needed.
+The image is public and tagged from what goes into it (`./image-tag`: the Typst version and a hash of the
+`Dockerfile` and the generator's source), so `./kys` always runs the generator that matches the checkout.
+It pulls that tag from GHCR; if it is not published, because the `Dockerfile` or the Go code has changed
+here, it builds the image from the checkout instead. `.github/workflows/image.yaml` publishes it on merge.
 
-To update Typst: in one pull request, move the `typst` image's version and digest in `base/Dockerfile`
-(Dependabot proposes it), and build with `KYS_BUILD_BASE=1 ./build` (the new base isn't published until the
-merge). For Ghostscript or poppler, move `SNAPSHOT` to a later snapshot.debian.org date and the versions
-to the ones on it. CI builds the base the same way for a change to `base/`, the visual diff shows what it
-changed, and on merge `base.yaml` publishes it.
+To update Typst: move the `typst` image's version and digest in the `Dockerfile` (Dependabot proposes it).
+CI builds the workbook with the new image and the visual diff shows what it changed. Ghostscript and
+poppler come from Debian at whatever version it has when the image is built: neither moves type on a page.
 
-`go run .` also works, with Go (the version in `go.mod`), Typst (the version in `base/Dockerfile`) and
-Ghostscript installed (`brew install typst ghostscript`). No Go dependencies outside the standard library.
-
-    go run .                          # writes the six PDFs to ./out
-    go run . -edition "March 2027"    # edition line in the back-cover credit (default: the EDITION file)
-    go run . -typst /path/to/typst    # if typst is not on PATH (or set $TYPST)
-    go run . -allow-overflow          # while editing: build even if a page does not fit
-    go run . -cc-by-sa                # CC BY-SA 4.0 notice and the website's link to the source; off until every author agrees
+Without Docker, `go run . pdf` does the same with Go (the version in `go.mod`), Typst (the version in
+the `Dockerfile`) and Ghostscript installed (`brew install typst ghostscript`). No Go dependencies outside
+the standard library.
 
 | File | What it is |
 |---|---|
-| `out/know-your-systems-cover.pdf` | Cover. One letter sheet, two sides: outside (back, front) and inside (Know your town, Home map). Black toner only: every colour in the file is plain grey, and the build fails if it is not. |
+| `out/know-your-systems-cover.pdf` | Cover. One letter sheet, two sides: outside (back, front) and inside (Know your town, Home map). Black toner only: the build measures it and fails if any side takes colour. |
 | `out/know-your-systems-interior.pdf` | Inside pages laid out as printer spreads. Six letter sheets, twelve sides. Full color, CMYK. |
 | `out/know-your-systems-supply-list.pdf` | The laminated two-week supply list: two sheets, four sides, CMYK. Sheet 1: food, water and fuel, then the Medical and Household lists. Sheet 2: Hardware list, then the outage bucket, safety notes and "Anything else". A date box for each item, and blank rows at the end of every section. |
 | `out/know-your-systems-proof.pdf` | Every booklet page in reading order at 5.5 x 8.5 in, for review on screen, in screen colours (RGB). Cover pages are tinted light orange here to suggest the stock; the cover PDF itself has no tint. |
@@ -50,15 +61,20 @@ Ghostscript installed (`brew install typst ghostscript`). No Go dependencies out
 
 The three files the team prints from (cover, interior, supply list) are written in CMYK, so the file
 says which toners a page takes: text, greys and rules are black toner alone, and only the green, orange
-and blue headings and the tinted boxes use colour. The files people read on a screen or print at home
-(the proof and the two home-print editions) are RGB, which every viewer shows the same way and desk
-printers expect.
+and blue headings, the tinted boxes and the woodchuck use colour. The cover is black toner and nothing
+else. The files people read on a screen or print at home (the proof and the two home-print editions) are
+RGB, which every viewer shows the same way and desk printers expect.
 
 The palette is one table at the top of `typst/kit.typ`, written both ways. The CMYK values are a plain
 conversion of the screen colours with as much black as possible, chosen to keep thin rules crisp. They
 have not been matched to a printer: **print a test sheet before a run**, and tune the CMYK column there.
-The one thing in the interior that is not CMYK is the woodchuck illustration on page 1 and the supply
-list, an RGB picture the printer converts.
+
+Typst writes a CMYK colour as toner amounts and nothing else, but tags a grey or a PNG as screen
+colour, which a printer may build from all four toners. So the print files use CMYK colours only, and
+their artwork is the CMYK copies `art/prep_art.py` makes (`assets/*-cmyk.jpg`: the cover drawing in black
+toner, the woodchuck in the kit's green; change the green in both places). For the same reason the
+cover and interior are imposed by Typst straight from the page files, not stitched from page PDFs: Typst
+wraps a placed PDF page in screen colour.
 
 ## Checks
 
@@ -73,20 +89,19 @@ list, an RGB picture the printer converts.
 - **What a change does to the pages:** on every pull request, ci.yaml's `visual-diff` job builds the base
   branch and the PR, compares every PDF page by page, and lists the changed pages in the job summary,
   with pictures (old, new, changes in red) in the run's `page-diff` artifact. Locally:
-  `./kys -diff <other checkout>/out` after `./build`.
+  `./kys diff <other checkout>/out` after `./build`.
 - **The printed web addresses:** `.github/workflows/checks.yaml` fetches every one on the 1st of the month
-  (`./kys -links`); a site that turns automated checks away, or answers only over http, is a warning.
+  (`./kys links`); a site that turns automated checks away, or answers only over http, is a warning.
 - **The facts, yearly:** on September 1st the same workflow opens an issue listing every printed phone
-  number and web address as a checklist for a person to re-verify before the fall reprint (`./kys -facts`).
+  number and web address as a checklist for a person to re-verify before the fall reprint (`./kys facts`).
 - **The site:** knowyoursystems.org is a Synthetic Monitoring website check in homelab-configs
   (`tofu/monitoring/synthetics.tf`), with the other sites' "website down" alert.
 
-`./kys` runs any of the generator's commands in the same container as `./build`.
 
 ## Home-print editions and the website
 
-    go run . -site site                                   # also writes the website to ./site, for https://knowyoursystems.org/
-    go run . -site site -site-url https://example.org/    # the same, for another address (used in the link-preview tags)
+    ./kys site                                    # the PDFs and the website, to ./site, for https://knowyoursystems.org/
+    ./kys site -site-url https://example.org/     # the same, for another address (used in the link-preview tags)
 
 Two more PDFs are built for anyone to print on a desk printer. The website offers only these:
 
@@ -100,7 +115,7 @@ The wording differences are marked in the page files: `#kit[…]` prints in the 
 supply list, the supply list's name on the Food page, and page names ("the Know your town page") where
 the booklet says "inside the front cover". The build fit-checks both home editions too.
 
-`-site` writes a static website to the directory you name: `index.html` (the landing page and downloads), `downloads/`
+`./kys site` writes a static website to `./site` (`-to` names another directory): `index.html` (the landing page and downloads), `downloads/`
 and `assets/`. The site is only a place to get the PDFs. Nothing is filled in online: the workbook has to work when the
 power and the internet are out.
 `.github/workflows/pages.yaml` builds it on GitHub's runner and publishes it to https://knowyoursystems.org/
@@ -254,14 +269,17 @@ every page and **fails if anything is too tall for its page or a row runs off th
     typst/stitch.typ   places finished pages into the proof and the home-print workbook
     typst/content.typ  reads the page order and the shared text
     main.go            the generator: runs Typst and Ghostscript, checks fit and toner
+    serve.go           kys serve: the site on this computer, rebuilt on save
     shared.go          the shared text as the website's HTML
     site.go            the website writer
     checks.go          the visual diff, the link check and the facts checklist
     templates/         the website's pages and stylesheet
     assets/fonts/      Atkinson Hyperlegible (text) and Barlow Condensed (headings), both SIL Open Font License:
                        .ttf for the print (converted from the .woff2 files), .woff2 for the website
-    assets/*.png       cover illustration, prepared for print
-    art/               the source illustration and prep_art.py, which makes the two PNGs in assets/
+    assets/*.png       cover illustration, for the screen
+    assets/*-cmyk.jpg  the same, as toner amounts, for the files the team prints from
+    art/               the source illustration and prep_art.py, which makes the pictures in assets/
+    Dockerfile         the one image everything is built with; ./kys runs it, ./image-tag names it
 
 The cover illustration is from a photograph by James McGuire. To swap it, replace
 `art/groundhog-source.png` (black ink on a transparent or white background) and run

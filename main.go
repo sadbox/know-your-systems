@@ -1,8 +1,16 @@
-// Command kys builds the Emergency Preparedness Workbook ("Know Your Systems") booklet PDFs.
+// Command kys builds the Emergency Preparedness Workbook ("Know Your Systems"): the booklet PDFs
+// and the website that offers them.
 //
-// The pages are written in Typst markup (pages/, shared/) and styled by typst/kit.typ. This
-// command drives the build: Typst measures every page (the build fails if any page's content
-// does not fit), then sets the same pages into each file (typst/pages.typ, typst/stitch.typ):
+//	kys pdf      the PDFs, into ./out
+//	kys site     the PDFs and the website, into ./site
+//	kys serve    the same, served on this computer and rebuilt whenever a source file is saved
+//	kys diff     compare the PDFs in another directory with ./out, page by page
+//	kys links    fetch every web address the print shows
+//	kys facts    list every printed phone number and web address, to re-verify
+//
+// The pages are written in Typst markup (pages/, shared/) and styled by typst/kit.typ. Typst
+// measures every page (the build fails if any page's content does not fit), then sets the same
+// pages into each file (typst/pages.typ, typst/stitch.typ):
 //
 //	out/know-your-systems-cover.pdf     1 letter sheet, 2 sides (black toner only, for light coloured stock)
 //	out/know-your-systems-interior.pdf  N/4 letter sheets, 2 sides each (duplex, flip on short edge)
@@ -20,14 +28,12 @@
 // how much of each toner every side takes. The files people read on a screen or print at home
 // (the proof and the two home-print editions) are RGB, which looks the same in every viewer.
 //
-// With -site it also writes the static website.
-//
-// Only the Go standard library is used. Typst and Ghostscript must be installed.
+// Only the Go standard library is used. Typst and Ghostscript must be installed; ./kys runs this
+// in the container that has them.
 package main
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -36,7 +42,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -49,15 +54,29 @@ const (
 	shareTyp  = "typst/share-image.typ"
 )
 
+const usage = `kys builds the Emergency Preparedness Workbook from this checkout.
+
+  kys pdf      build the PDFs into ./out
+  kys site     build the PDFs and the website (./site)
+  kys serve    build the website, serve it on this computer, and rebuild when a source file is saved
+  kys diff OLD compare every PDF in the directory OLD with the same one in ./out, page by page
+  kys links    fetch every web address in the print
+  kys facts    print the checklist of every phone number and web address in the print
+
+"kys <command> -h" lists a command's options.
+`
+
 // builder runs Typst and Ghostscript on the checkout in the current directory.
 type builder struct {
 	typst, gs string
+	name      string // base name of the PDF files
 	outDir    string // where the PDFs go
-	work      string // the page PDFs every file is stitched from: <outDir>/.pages
+	work      string // the page PDFs the screen files are stitched from: <outDir>/.pages
 	tplDir    string // the website's templates
 	edition   string
 	ccBySA    bool // print the CC BY-SA 4.0 notice (-cc-by-sa)
 	lenient   bool // -allow-overflow
+	quiet     bool // leave the spare-room and toner tables out of the log (a rebuild in kys serve)
 }
 
 // pageSet is one run of typst/pages.typ: the pages of a set, each exactly once.
@@ -69,55 +88,130 @@ type pageSet struct {
 }
 
 func main() {
-	var (
-		tplDir  = flag.String("templates", "templates", "directory holding the website's templates")
-		outDir  = flag.String("out", "out", "output directory, inside this checkout")
-		name    = flag.String("name", "know-your-systems", "base name for the PDF files")
-		edition = flag.String("edition", defaultEdition(), "edition line printed in the back-cover credit (default: the EDITION file, else this month)")
-		typst   = flag.String("typst", "", "path to typst (default: $TYPST, then PATH)")
-		lenient = flag.Bool("allow-overflow", false, "build even if a page's content is too tall (it will be cut off); for use while editing")
-		siteDir = flag.String("site", "", "also write the static website to this directory (e.g. -site site)")
-		commit  = flag.String("commit", "", "the source's commit, shown on the print-kit page (./build passes it)")
-		diffOld = flag.String("diff", "", "check: compare every PDF in this directory with the same one in -out, page by page, instead of building")
-		diffOut = flag.String("diff-out", "diff", "with -diff: where the pictures of changed pages go")
-		links   = flag.Bool("links", false, "check: fetch every web address in the print instead of building")
-		facts   = flag.Bool("facts", false, "check: print the checklist of every phone number and web address in the print instead of building")
-		ccBySA  = flag.Bool("cc-by-sa", false, "print the CC BY-SA 4.0 notice on the back cover and the website, and link the website to the source (off until every author and organization agrees)")
-		siteURL = flag.String("site-url", "https://knowyoursystems.org/", "the website's public address, e.g. https://example.org/ (for link previews on Facebook and the like)")
-	)
-	flag.Parse()
 	log.SetFlags(0)
-
-	if ran, err := runCheck(*diffOld, *diffOut, *outDir, *edition, *links, *facts); ran {
-		if err != nil {
-			log.Fatal(err)
-		}
-		return
+	if len(os.Args) < 2 {
+		fmt.Fprint(os.Stderr, usage)
+		os.Exit(2)
 	}
-
-	b := &builder{outDir: *outDir, tplDir: *tplDir, edition: *edition, ccBySA: *ccBySA, lenient: *lenient}
-	if err := b.findTools(*typst); err != nil {
-		log.Fatal(err)
+	cmd, args := os.Args[1], os.Args[2:]
+	var err error
+	switch cmd {
+	case "pdf", "site", "serve":
+		err = runBuild(cmd, args)
+	case "diff":
+		err = runDiff(args)
+	case "links":
+		err = checkLinks()
+	case "facts":
+		err = runFacts(args)
+	case "help", "-h", "-help", "--help":
+		fmt.Print(usage)
+	default:
+		fmt.Fprintf(os.Stderr, "kys: no command %q\n\n%s", cmd, usage)
+		os.Exit(2)
 	}
-	sides, err := b.build(*name)
 	if err != nil {
 		log.Fatal(err)
 	}
-	if *siteDir != "" {
-		u := *siteURL
-		if u != "" && !strings.HasSuffix(u, "/") {
-			u += "/"
+}
+
+// runBuild is kys pdf, kys site and kys serve: each builds the PDFs, the last two the website too.
+func runBuild(cmd string, args []string) error {
+	fs := flag.NewFlagSet("kys "+cmd, flag.ExitOnError)
+	b := &builder{}
+	fs.StringVar(&b.outDir, "out", "out", "directory the PDFs go to, inside this checkout")
+	fs.StringVar(&b.name, "name", "know-your-systems", "base name for the PDF files")
+	fs.StringVar(&b.edition, "edition", defaultEdition(), "edition line printed in the back-cover credit (default: the EDITION file, else this month)")
+	fs.BoolVar(&b.lenient, "allow-overflow", false, "build even if a page's content is too tall (it will be cut off); for use while editing")
+	fs.BoolVar(&b.ccBySA, "cc-by-sa", false, "print the CC BY-SA 4.0 notice on the back cover and the website, and link the website to the source (off until every author and organization agrees)")
+	typst := fs.String("typst", "", "path to typst (default: $TYPST, then PATH)")
+	var siteDir, commit, siteURL, addr *string
+	if cmd != "pdf" {
+		fs.StringVar(&b.tplDir, "templates", "templates", "directory holding the website's templates")
+		siteDir = fs.String("to", "site", "directory the website goes to")
+		commit = fs.String("commit", "", "the source's commit, shown on the print-kit page (./build passes it)")
+		siteURL = fs.String("site-url", "https://knowyoursystems.org/", "the website's public address, e.g. https://example.org/ (for link previews on Facebook and the like)")
+	}
+	if cmd == "serve" {
+		addr = fs.String("addr", "127.0.0.1:8080", "address to serve on; this computer only, unless you say otherwise")
+	}
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() > 0 {
+		return fmt.Errorf("kys %s: unexpected %q", cmd, fs.Arg(0))
+	}
+	if err := b.findTools(*typst); err != nil {
+		return err
+	}
+	if cmd == "pdf" {
+		_, err := b.build()
+		return err
+	}
+	u := *siteURL
+	if u != "" && !strings.HasSuffix(u, "/") {
+		u += "/"
+	}
+	site := func() error {
+		sides, err := b.build()
+		if err != nil {
+			return err
 		}
-		if err := b.writeSite(*siteDir, *name, u, *commit, sides); err != nil {
-			log.Fatalf("site: %v", err)
+		if err := b.writeSite(*siteDir, u, *commit, sides); err != nil {
+			return fmt.Errorf("site: %w", err)
 		}
-		log.Printf("wrote site to %s", *siteDir)
+		return nil
+	}
+	if cmd == "serve" {
+		return b.serve(*addr, *siteDir, site)
+	}
+	if err := site(); err != nil {
+		return err
+	}
+	log.Printf("wrote site to %s", *siteDir)
+	return nil
+}
+
+func runDiff(args []string) error {
+	fs := flag.NewFlagSet("kys diff", flag.ExitOnError)
+	outDir := fs.String("out", "out", "directory holding the new PDFs")
+	to := fs.String("to", "diff", "where the pictures of changed pages go")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 1 {
+		return errors.New("kys diff: name the directory holding the old PDFs, e.g. kys diff ../other-checkout/out")
+	}
+	summary, err := visualDiff(fs.Arg(0), *outDir, *to)
+	if err == nil {
+		fmt.Print(summary)
+	}
+	return err
+}
+
+func runFacts(args []string) error {
+	fs := flag.NewFlagSet("kys facts", flag.ExitOnError)
+	edition := fs.String("edition", defaultEdition(), "the edition the checklist is for (default: the EDITION file, else this month)")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	s, err := factsChecklist(*edition)
+	if err == nil {
+		fmt.Print(s)
+	}
+	return err
+}
+
+// logf logs a line of the spare-room and toner tables, which a quiet build leaves out.
+func (b *builder) logf(format string, args ...any) {
+	if !b.quiet {
+		log.Printf(format, args...)
 	}
 }
 
 // build makes every PDF and returns each file's page count (or printed sides, for a file laid out
 // as spreads), for the website.
-func (b *builder) build(name string) (map[string]int, error) {
+func (b *builder) build() (map[string]int, error) {
 	// Typst reads only inside its project root (this checkout), and stitch.typ reads the page PDFs.
 	if rel, err := filepath.Rel(".", b.outDir); err != nil || filepath.IsAbs(b.outDir) || rel == ".." || strings.HasPrefix(rel, "../") {
 		return nil, fmt.Errorf("-out %s: the output directory has to be inside this checkout, where Typst can read the pages it stitches", b.outDir)
@@ -126,7 +220,7 @@ func (b *builder) build(name string) (map[string]int, error) {
 	if err := os.MkdirAll(b.work, 0o755); err != nil {
 		return nil, err
 	}
-	out := func(file string) string { return filepath.Join(b.outDir, name+"-"+file+".pdf") }
+	out := func(file string) string { return filepath.Join(b.outDir, b.name+"-"+file+".pdf") }
 	work := func(file string) string { return filepath.Join(b.work, file+".pdf") }
 
 	// The fit check: every page of both wordings, measured once. Colour and layout do not move type.
@@ -162,7 +256,7 @@ func (b *builder) build(name string) (map[string]int, error) {
 		file string
 	}{
 		{pageSet{set: "interior", colour: "cmyk", layout: "sheets"}, out("interior")},
-		{pageSet{set: "cover", colour: "cmyk", layout: "sheets"}, work("cover-sheet")},
+		{pageSet{set: "cover", colour: "cmyk", layout: "sheets"}, out("cover")},
 		{pageSet{set: "supply", colour: "cmyk", layout: "pages"}, out("supply-list")},
 		{pageSet{set: "supply", home: true, colour: "rgb", layout: "pages"}, out("supply-list-letter")},
 		{pageSet{set: "cover", colour: "rgb", layout: "pages"}, work("cover-kit")},
@@ -174,11 +268,6 @@ func (b *builder) build(name string) (map[string]int, error) {
 		if _, err := b.run(b.typst, b.typstArgs("compile", pagesTyp, c.file, b.inputs(c.pageSet)...)...); err != nil {
 			return nil, fmt.Errorf("%s: %w", c.file, err)
 		}
-	}
-	// The cover is one ink. Typst tags its black and its artwork as colour-managed grey, which a
-	// printer may build from all four toners, so Ghostscript rewrites the sheet in plain grey.
-	if err := b.grey(work("cover-sheet"), out("cover")); err != nil {
-		return nil, err
 	}
 	// The files for the screen and the desk printer: the same pages, placed.
 	stitched := []struct{ layout, edition, file string }{
@@ -193,16 +282,16 @@ func (b *builder) build(name string) (map[string]int, error) {
 	}
 
 	sides := map[string]int{
-		name + "-proof.pdf": interior + 4, name + "-cover.pdf": 2, name + "-interior.pdf": interior / 2,
-		name + "-supply-list.pdf": 4, name + "-workbook-letter.pdf": interior + 4, name + "-supply-list-letter.pdf": 4,
+		b.name + "-proof.pdf": interior + 4, b.name + "-cover.pdf": 2, b.name + "-interior.pdf": interior / 2,
+		b.name + "-supply-list.pdf": 4, b.name + "-workbook-letter.pdf": interior + 4, b.name + "-supply-list-letter.pdf": 4,
 	}
 	for _, f := range []string{"proof", "supply-list", "cover", "interior", "workbook-letter", "supply-list-letter"} {
-		file := name + "-" + f + ".pdf"
+		file := b.name + "-" + f + ".pdf"
 		unit := "pages"
 		if f == "cover" || f == "interior" {
 			unit = "sides"
 		}
-		log.Printf("wrote %s (%d %s)", filepath.Join(b.outDir, file), sides[file], unit)
+		b.logf("wrote %s (%d %s)", filepath.Join(b.outDir, file), sides[file], unit)
 	}
 	if err := b.toner([]printFile{{"cover", out("cover"), true}, {"interior", out("interior"), false}, {"supply list", out("supply-list"), false}}); err != nil {
 		return nil, err
@@ -233,7 +322,7 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 		label += ", home edition"
 	}
 	// How much room each page has to spare (<fit>, measured with the stretching switched off),
-	// and every row too wide for its page (<wide>).
+	// and everything too wide for its place (<wide>).
 	const query = `(fit: query(<fit>).map(it => it.value), wide: query(<wide>).map(it => (at: it.location().page(), ..it.value)))`
 	raw, err := b.run(b.typst, append(b.typstArgs("eval", "", "", b.inputs(s)...), "--in", pagesTyp, query)...)
 	if err != nil {
@@ -257,9 +346,9 @@ func (b *builder) fit(s pageSet) (int, []string, error) {
 		return 0, nil, fmt.Errorf("%s: fit check: no measurements came back from Typst", label)
 	}
 	var over []string
-	log.Printf("%-16s %8s   (%s)", "page", "spare", label)
+	b.logf("%-16s %8s   (%s)", "page", "spare", label)
 	for _, f := range m.Fit {
-		log.Printf("%-16s %6.2fin", f.Page, f.Spare)
+		b.logf("%-16s %6.2fin", f.Page, f.Spare)
 		if f.Spare < -0.005 {
 			over = append(over, fmt.Sprintf("%s (%s): too tall by %.2fin", f.Page, label, -f.Spare))
 		}
@@ -285,45 +374,6 @@ func (b *builder) typstArgs(cmd, in, out string, inputs ...string) []string {
 	return args
 }
 
-// grey rewrites a PDF with every colour as plain grey (DeviceGray), which prints in black toner alone.
-func (b *builder) grey(in, out string) error {
-	if _, err := b.run(b.gs, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=pdfwrite",
-		"-sColorConversionStrategy=Gray", "-dProcessColorModel=/DeviceGray",
-		// lossless: the artwork's edges stay as drawn
-		"-dAutoFilterGrayImages=false", "-dGrayImageFilter=/FlateEncode", "-dDownsampleGrayImages=false",
-		"-sDocumentUUID=know-your-systems", "-sInstanceUUID=know-your-systems",
-		"-sOutputFile="+out, in); err != nil {
-		return fmt.Errorf("%s: %w", out, err)
-	}
-	return fixID(out)
-}
-
-var idRE = regexp.MustCompile(`/ID ?\[<[0-9A-Fa-f]{32}> ?<[0-9A-Fa-f]{32}>\]`)
-
-// fixID replaces the file identifier Ghostscript makes from the time of day with one made from
-// the rest of the file, so the same source gives the same bytes. The new one is the same length,
-// so nothing else in the file moves.
-func fixID(path string) error {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	loc := idRE.FindIndex(data)
-	if loc == nil {
-		return nil
-	}
-	h := sha256.New()
-	h.Write(data[:loc[0]])
-	h.Write(data[loc[1]:])
-	id := fmt.Sprintf("%X", h.Sum(nil)[:16])
-	old := string(data[loc[0]:loc[1]])
-	first := strings.Index(old, "<")
-	second := strings.LastIndex(old, "<")
-	fixed := old[:first+1] + id + old[first+33:second+1] + id + old[second+33:]
-	copy(data[loc[0]:loc[1]], fixed)
-	return os.WriteFile(path, data, 0o644)
-}
-
 // printFile is a PDF the team prints from.
 type printFile struct {
 	label, path string
@@ -335,7 +385,7 @@ type printFile struct {
 // colour. These are the file's numbers: a guide to cost and a check on the cover, not a promise
 // of what one printer lays down.
 func (b *builder) toner(files []printFile) error {
-	log.Printf("%-24s %7s %7s %7s %7s   toner, %% of the sheet", "side", "C", "M", "Y", "K")
+	b.logf("%-24s %7s %7s %7s %7s   toner, %% of the sheet", "side", "C", "M", "Y", "K")
 	for _, f := range files {
 		raw, err := b.run(b.gs, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-r72", "-sDEVICE=ink_cov", "-sOutputFile=-", f.path)
 		if err != nil {
@@ -347,7 +397,7 @@ func (b *builder) toner(files []printFile) error {
 		}
 		var sum [4]float64
 		for n, v := range sides {
-			log.Printf("%-24s %7.2f %7.2f %7.2f %7.2f", fmt.Sprintf("%s, side %d", f.label, n+1), v[0], v[1], v[2], v[3])
+			b.logf("%-24s %7.2f %7.2f %7.2f %7.2f", fmt.Sprintf("%s, side %d", f.label, n+1), v[0], v[1], v[2], v[3])
 			for i := range v {
 				sum[i] += v[i]
 			}
@@ -356,7 +406,7 @@ func (b *builder) toner(files []printFile) error {
 			}
 		}
 		// A cartridge's page yield is rated at 5% coverage, so this is how many rated pages one copy uses.
-		log.Printf("%-24s %7.2f %7.2f %7.2f %7.2f   one copy, in pages at 5%% coverage", fmt.Sprintf("%s, %d sides", f.label, len(sides)), sum[0]/5, sum[1]/5, sum[2]/5, sum[3]/5)
+		b.logf("%-24s %7.2f %7.2f %7.2f %7.2f   one copy, in pages at 5%% coverage", fmt.Sprintf("%s, %d sides", f.label, len(sides)), sum[0]/5, sum[1]/5, sum[2]/5, sum[3]/5)
 	}
 	return nil
 }

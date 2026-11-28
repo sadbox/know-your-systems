@@ -10,8 +10,7 @@ updates:
     cooldown:
       default-days: 3
 
-  # The generator's Go image (Dockerfile). Its base is base/Dockerfile's,
-  # below, found by ./kys.
+  # The image's Go, Typst and Debian (Dockerfile).
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -21,15 +20,6 @@ updates:
     groups:
       docker:
         patterns: ["*"]
-
-  # The base image's Typst and Debian (base/Dockerfile). Ghostscript's
-  # version, poppler's and the snapshot date beside them move by hand.
-  - package-ecosystem: "docker"
-    directory: "/base"
-    schedule:
-      interval: "daily"
-    cooldown:
-      default-days: 3
 
   # No module dependencies today (standard library only); this keeps the go
   # line current and covers any that are added.
