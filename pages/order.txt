@@ -1,0 +1,26 @@
+# The interior pages, in the order they print: one file name (pages/<name>.typ) per line.
+# The count must be a multiple of 4, because each folded sheet carries four pages.
+start
+household
+power
+gen1
+gen2
+gen3
+gen4
+water
+food
+safe
+heat
+warm
+people
+animals
+firstaid
+touch
+neighbors
+plumbing
+pipes
+seasons
+storm
+emergency
+after
+help

@@ -3,8 +3,8 @@ package main
 // The static website: one landing page with the home-print PDFs, and the print kit: every print
 // file, the paper we use and how we print and bind it, for anyone making copies for their town. Nothing is filled in online; the workbook has to work with the power and the
 // internet out. Text shared with the booklet (the intro, the three questions, how to use it, the
-// contents, the Vermont numbers, VT-Alert, the credit) comes from the same templates, so the site
-// never drifts from the print.
+// contents, the Vermont numbers, VT-Alert, the credit) is the booklet's own: shared/text.toml,
+// which templates/site.html lays out (shared.go), so the site never drifts from the print.
 //
 //	<site>/index.html           landing page
 //	<site>/downloads/*.pdf      the two home-print PDFs
@@ -22,6 +22,8 @@ import (
 	"strings"
 	"time"
 )
+
+const assetDir = "assets"
 
 const (
 	kitPath    = "print-kit"
@@ -47,25 +49,48 @@ type siteData struct {
 	Workbook download
 	Supply   download
 	Kit      map[string]download // the print kit's files, by role
+	Shared   map[string]any      // shared/text.toml: the text the booklet shares with the site
 }
 
-func (b *builder) writeSite(dir, outDir, name, siteURL, commit string, sides map[string]int) error {
+func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) error {
+	name := b.name
+	text, err := b.sharedText()
+	if err != nil {
+		return err
+	}
+	order, err := interiorOrder()
+	if err != nil {
+		return err
+	}
+	funcs := template.FuncMap{
+		"stars":  func(s string) template.HTML { return stars(s, b.edition) },
+		"pageno": func(name string) (int, error) { return pageNumber(order, name) },
+		"kit":    kitCardOf,
+		"ccbysa": func() bool { return b.ccBySA },
+		// commitURL: the commit can be linked on GitHub (a clean commit, not "abc1234-dirty").
+		"commitURL": func(c string) bool { return c != "" && !strings.HasSuffix(c, "-dirty") },
+	}
+	tpl, err := template.New("site").Funcs(funcs).ParseGlob(filepath.Join(b.tplDir, "*.html"))
+	if err != nil {
+		return err
+	}
 	for _, d := range []string{"", "assets", "assets/fonts", "downloads", kitPath, oldKitPath} {
 		if err := os.MkdirAll(filepath.Join(dir, d), 0o755); err != nil {
 			return err
 		}
 	}
-	// Fonts and their licences, artwork, and the stylesheet are copied as they are.
-	fonts, err := filepath.Glob(filepath.Join(b.assets, "fonts", "*"))
+	// Fonts (the same files the print is set from) and their licences, artwork, and the stylesheet
+	// are copied as they are.
+	fonts, err := filepath.Glob(filepath.Join(fontDir, "*"))
 	if err != nil {
 		return err
 	}
 	copies := map[string]string{
 		filepath.Join(b.tplDir, "site.css"):                "assets/site.css",
-		filepath.Join(b.assets, "groundhog-cover.png"):     "assets/groundhog-cover.png",
-		filepath.Join(b.assets, "groundhog-spot.png"):      "assets/groundhog-spot.png",
-		filepath.Join(b.assets, "site", "favicon.png"):     "assets/favicon.png",
-		filepath.Join(b.assets, "site", "apple-touch.png"): "assets/apple-touch.png",
+		filepath.Join(assetDir, "groundhog-cover.png"):     "assets/groundhog-cover.png",
+		filepath.Join(assetDir, "groundhog-spot.png"):      "assets/groundhog-spot.png",
+		filepath.Join(assetDir, "site", "favicon.png"):     "assets/favicon.png",
+		filepath.Join(assetDir, "site", "apple-touch.png"): "assets/apple-touch.png",
 	}
 	for _, f := range fonts {
 		copies[f] = filepath.Join("assets/fonts", filepath.Base(f))
@@ -73,7 +98,7 @@ func (b *builder) writeSite(dir, outDir, name, siteURL, commit string, sides map
 	// pdf copies one PDF from outDir into the site under sub, and describes it for a page in dir
 	// (rel is that page's path back to the site root).
 	pdf := func(file, sub, rel string) (download, error) {
-		src := filepath.Join(outDir, file)
+		src := filepath.Join(b.outDir, file)
 		st, err := os.Stat(src)
 		if err != nil {
 			return download{}, err
@@ -83,7 +108,7 @@ func (b *builder) writeSite(dir, outDir, name, siteURL, commit string, sides map
 	}
 	data := siteData{
 		Edition: b.edition, URL: siteURL, Commit: commit, Built: time.Now().UTC().Format("2006-01-02"),
-		KitPath: kitPath, Repo: repoURL, RepoName: strings.TrimPrefix(repoURL, "https://"), Kit: map[string]download{},
+		KitPath: kitPath, Repo: repoURL, RepoName: strings.TrimPrefix(repoURL, "https://"), Kit: map[string]download{}, Shared: text,
 	}
 	if data.Workbook, err = pdf(name+"-workbook-letter.pdf", "downloads", ""); err != nil {
 		return err
@@ -103,7 +128,7 @@ func (b *builder) writeSite(dir, outDir, name, siteURL, commit string, sides map
 			return err
 		}
 	}
-	if err := b.render("site-index", data, filepath.Join(dir, "index.html")); err != nil {
+	if err := render(tpl, "site-index", data, filepath.Join(dir, "index.html")); err != nil {
 		return err
 	}
 	// The kit page sits one level down: its links to the site and to every file go through "../".
@@ -116,16 +141,19 @@ func (b *builder) writeSite(dir, outDir, name, siteURL, commit string, sides map
 		d.File = strings.TrimPrefix(d.File, kitPath+"/")
 		kit.Kit[role] = d
 	}
-	if err := b.render("site-kit", kit, filepath.Join(dir, kitPath, "index.html")); err != nil {
+	if err := render(tpl, "site-kit", kit, filepath.Join(dir, kitPath, "index.html")); err != nil {
 		return err
 	}
-	return b.render("site-kit-moved", kitPath, filepath.Join(dir, oldKitPath, "index.html"))
+	if err := render(tpl, "site-kit-moved", kitPath, filepath.Join(dir, oldKitPath, "index.html")); err != nil {
+		return err
+	}
+	return b.shareImage(dir)
 }
 
-func (b *builder) render(tpl string, data any, path string) error {
+func render(tpl *template.Template, name string, data any, path string) error {
 	var buf bytes.Buffer
-	if err := b.tpl.ExecuteTemplate(&buf, tpl, data); err != nil {
-		return fmt.Errorf("%s: %w", tpl, err)
+	if err := tpl.ExecuteTemplate(&buf, name, data); err != nil {
+		return fmt.Errorf("%s: %w", name, err)
 	}
 	return os.WriteFile(path, buf.Bytes(), 0o644)
 }
@@ -155,29 +183,10 @@ func copyFile(src, dst string) error {
 }
 
 // shareImage renders the 1200 x 630 picture that Facebook, Front Porch Forum and text messages show
-// when someone shares a link to the site.
-func (b *builder) shareImage(chrome, dir string) error {
-	fonts, err := b.fontFaces()
-	if err != nil {
-		return err
-	}
-	var buf bytes.Buffer
-	fmt.Fprintf(&buf, "<!doctype html><html><head><meta charset=\"utf-8\"><style>%s</style></head><body>", fonts)
-	if err := b.tpl.ExecuteTemplate(&buf, "site-share", nil); err != nil {
-		return err
-	}
-	buf.WriteString("</body></html>")
-	tmp, err := os.CreateTemp("", "kys-share-*.html")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(buf.Bytes()); err != nil {
-		return err
-	}
-	tmp.Close()
-	png, _ := filepath.Abs(filepath.Join(dir, "assets", "share.png"))
-	_, err = runChrome(chrome, "--screenshot="+png, "--window-size=1200,630", "--default-background-color=00000000", "file://"+tmp.Name())
+// when someone shares a link to the site (typst/share-image.typ, at 72 pixels to the inch).
+func (b *builder) shareImage(dir string) error {
+	png := filepath.Join(dir, "assets", "share.png")
+	_, err := b.run(b.typst, append(b.typstArgs("compile", shareTyp, png, "set=cover"), "--format", "png", "--ppi", "72")...)
 	return err
 }
 

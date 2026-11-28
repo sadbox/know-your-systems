@@ -1,25 +1,27 @@
 #!/bin/sh
-# Runs the generator in the pinned container (Dockerfile) on this checkout. Arguments go to it,
-# e.g. ./kys -links, ./kys -facts, ./kys -diff old-out. ./build is the usual way to build.
+# Runs the generator in its container on this checkout. Arguments go to it: ./kys pdf,
+# ./kys site, ./kys serve, ./kys links, ./kys facts, ./kys diff old-out. ./build is the usual
+# way to build everything.
 #
-# The base image (base/Dockerfile: Debian, Chromium) is pulled from GHCR by its tag (base/tag).
-# It's public, so no login is needed. Pulling is the only way to get it, with one exception: a
-# change to base/Dockerfile isn't published until it's merged, so for that change alone build it
-# with KYS_BUILD_BASE=1 (the only step that reaches snapshot.debian.org). CI sets that only when a
-# change touches base/.
+# The image (the Dockerfile: the generator, Typst, Ghostscript) is ghcr.io/sadbox/know-your-systems,
+# tagged from what goes into it (./image-tag). It's public, so no login is needed. If that tag is
+# not published, because the Dockerfile or the generator's source has changed here, it is built
+# from this checkout instead.
 set -eu
 cd "$(dirname "$0")"
-base="ghcr.io/sadbox/know-your-systems-base:$(base/tag)"
-if [ "${KYS_BUILD_BASE:-}" = 1 ]; then
-	echo "kys: building $base from base/Dockerfile (KYS_BUILD_BASE=1)" >&2
-	docker build --quiet --tag "$base" base >/dev/null
-elif ! docker image inspect "$base" >/dev/null 2>&1 && ! docker pull --quiet "$base" >/dev/null; then
-	cat >&2 <<MSG
-kys: can't pull $base.
-  - Offline, or GHCR down? Try again later; nothing here builds it for you.
-  - Changing base/Dockerfile? It isn't published until merged: KYS_BUILD_BASE=1 ./build
-MSG
-	exit 1
+image="ghcr.io/sadbox/know-your-systems:$(./image-tag)"
+if ! docker image inspect "$image" >/dev/null 2>&1 && ! docker pull --quiet "$image" >/dev/null 2>&1; then
+	echo "kys: $image is not published; building it from this checkout" >&2
+	docker build --quiet --tag "$image" . >/dev/null
 fi
-docker build --quiet --build-arg "BASE=$base" --tag kys:local . >/dev/null
-exec docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/work" kys:local "$@"
+# kys serve: the site on http://localhost:8080 (KYS_PORT to change it), on this computer only.
+publish=
+if [ "${1:-}" = serve ]; then
+	shift
+	set -- serve -addr 0.0.0.0:8080 "$@"
+	publish="--publish=127.0.0.1:${KYS_PORT:-8080}:8080"
+fi
+# SOURCE_DATE_EPOCH (./build sets it to the commit's time) dates the PDFs, so a commit builds the
+# same files every time.
+# shellcheck disable=SC2086 # $publish is one word or none
+exec docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/work" --env SOURCE_DATE_EPOCH $publish "$image" "$@"
