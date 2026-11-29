@@ -394,11 +394,11 @@
   inset: (bottom: .015in + 2pt), stroke: (bottom: .75pt + c.green2),
   [], bc(11.6pt, tracking: .05em, fill: c.green, heading), [], align(center, bc(8.6pt, tracking: .07em, [Date]))))
 // One section of the supply list: a block from shared/supply-list.typ (supply-list.food), then
-// some blank rows. With none: a headed run of blank rows.
-#let supply-section(section, blank: 0) = {
+// some blank rows. With none: a headed run of blank rows, under the name given (if any).
+#let supply-section(section, blank: 0, name: [~]) = {
   show heading.where(level: 2): it => supply-head(it.body)
   show list: it => supply-rows(it.children.map(item => item.body))
-  if section == none { supply-head([~]) } else { section }
+  if section == none { supply-head(name) } else { section }
   if blank > 0 { supply-rows(([~],) * blank) }
 }
 // The two columns of a list side. Every row is the same height on every side; the blank rows at
@@ -419,9 +419,11 @@
     grid(columns: (1fr, 1fr), column-gutter: gutter, column(first), column(second))
   }))
 }
-// The line at the foot of a sheet, whatever room is left above it.
+// The line at the foot of a sheet, whatever room is left above it. A supply list travels without
+// the booklet, so once the workbook is licensed (-cc-by-sa) each side names the license after the
+// web address. It has to stay on one line: the build says so if it does not.
 #let sheet-foot(start, web, end) = v(1fr) + part(above: .1in, blk(width: 100%, stroke: (top: lines.rule), inset: (top: .06in),
-  grid(columns: (auto, 1fr, auto), align: (left + horizon, center + horizon, right + horizon),
+  grid(columns: (auto, 1fr, auto), column-gutter: .12in, align: (left + horizon, center + horizon, right + horizon),
     bc(7.6pt, weight: 600, tracking: .13em, lh: 1, start),
-    bc(8.2pt, weight: 600, tracking: .04em, up: false, lh: 1, web),
+    one-line(bc(8.2pt, weight: 600, tracking: .04em, up: false, lh: 1, web + if cc-by-sa [ · #shared.share-alike.short])),
     bc(7.6pt, weight: 600, tracking: .13em, lh: 1, end))))
