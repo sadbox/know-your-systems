@@ -7,7 +7,7 @@ package main
 // which templates/site.html lays out (shared.go), so the site never drifts from the print.
 //
 //	<site>/index.html           landing page
-//	<site>/downloads/*.pdf      the two home-print PDFs
+//	<site>/downloads/*.pdf      the home-print PDF: the workbook and the supply list in one file
 //	<site>/<kitPath>/           the print kit: every print file, with how to print and bind it
 //	<site>/<oldKitPath>/        a page that sends the kit's old, unlisted address to the new one
 //	<site>/assets/...           stylesheet, fonts, artwork, favicon, share image
@@ -47,7 +47,6 @@ type siteData struct {
 	RepoName string // the same, as printed: github.com/sadbox/know-your-systems
 	Built    string // the build's date (UTC)
 	Workbook download
-	Supply   download
 	Kit      map[string]download // the print kit's files, by role
 	Shared   map[string]any      // shared/text.toml: the text the booklet shares with the site
 }
@@ -113,9 +112,6 @@ func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) e
 	if data.Workbook, err = pdf(name+"-workbook-letter.pdf", "downloads", ""); err != nil {
 		return err
 	}
-	if data.Supply, err = pdf(name+"-supply-list-letter.pdf", "downloads", ""); err != nil {
-		return err
-	}
 	for role, file := range map[string]string{
 		"proof": "proof", "cover": "cover", "interior": "interior", "laminated": "supply-list",
 	} {
@@ -135,7 +131,6 @@ func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) e
 	kit := data
 	kit.Root = "../"
 	kit.Workbook.File = "../" + data.Workbook.File
-	kit.Supply.File = "../" + data.Supply.File
 	kit.Kit = map[string]download{}
 	for role, d := range data.Kit {
 		d.File = strings.TrimPrefix(d.File, kitPath+"/")

@@ -18,16 +18,16 @@
 //	out/know-your-systems-supply-list.pdf   the letter-size two-week supply list: two sheets, 4 sides
 //	                                        (duplex, flip on long edge), for laminating
 //
-// and the home-print editions for the website, which anyone can print on a desk printer:
+// and the home-print edition for the website, which anyone can print on a desk printer:
 //
-//	out/know-your-systems-workbook-letter.pdf     every booklet page in reading order, enlarged to fill a
-//	                                              portrait letter page; no folding, no stapling
-//	out/know-your-systems-supply-list-letter.pdf  the supply list worded for pencil on plain paper
+//	out/know-your-systems-workbook-letter.pdf  every booklet page in reading order, enlarged to fill a
+//	                                           portrait letter page, then the supply list worded for
+//	                                           pencil on plain paper; no folding, no stapling
 //
 // In the files the team prints from (cover, interior, supply list) black is black toner alone;
 // the colours are screen colours, which the printer mixes. The build reports how much of
 // each toner every side takes. The files people read on a screen or print at home (the proof and
-// the two home-print editions) are screen colour throughout, which looks the same in every viewer.
+// the home-print edition) are screen colour throughout, which looks the same in every viewer.
 //
 // Only the Go standard library is used. Typst and Ghostscript must be installed; ./kys runs this
 // in the container that has them.
@@ -226,7 +226,7 @@ func (b *builder) build() (map[string]int, error) {
 
 	// The fit check: every page of both wordings, measured once. Colour and layout do not move type.
 	var over []string
-	interior := 0
+	interior, supply := 0, 0
 	for _, home := range []bool{false, true} {
 		for _, set := range []string{"cover", "interior", "supply"} {
 			n, o, err := b.fit(pageSet{set: set, home: home})
@@ -234,8 +234,11 @@ func (b *builder) build() (map[string]int, error) {
 				return nil, err
 			}
 			over = append(over, o...)
-			if set == "interior" {
+			switch set {
+			case "interior":
 				interior = n
+			case "supply":
+				supply = n
 			}
 		}
 	}
@@ -266,13 +269,12 @@ func (b *builder) build() (map[string]int, error) {
 		{pageSet{set: "interior", black: "toner", layout: "sheets"}, out("interior"), false},
 		{pageSet{set: "cover", black: "toner", layout: "sheets"}, out("cover"), false},
 		{pageSet{set: "supply", black: "toner", layout: "pages"}, out("supply-list"), false},
-		{pageSet{set: "supply", home: true, black: "screen", layout: "pages"}, out("supply-list-letter"), false},
 		{pageSet{set: "cover", black: "screen", layout: "pages"}, work("cover-kit"), true},
 		{pageSet{set: "interior", black: "screen", layout: "pages"}, work("interior-kit"), true},
 		{pageSet{set: "cover", home: true, black: "screen", layout: "pages"}, work("cover-home"), true},
 		{pageSet{set: "interior", home: true, black: "screen", layout: "pages"}, work("interior-home"), true},
 		{pageSet{set: "supply", black: "screen", layout: "pages"}, work("supply-kit-check"), true},
-		{pageSet{set: "supply", home: true, black: "screen", layout: "pages"}, work("supply-home-check"), true},
+		{pageSet{set: "supply", home: true, black: "screen", layout: "pages"}, work("supply-home"), true},
 	}
 	for _, c := range compiles {
 		args := b.typstArgs("compile", pagesTyp, c.file, b.inputs(c.pageSet)...)
@@ -290,16 +292,17 @@ func (b *builder) build() (map[string]int, error) {
 	}
 	for _, s := range stitched {
 		if _, err := b.run(b.typst, b.typstArgs("compile", stitchTyp, s.file,
-			"layout="+s.layout, "pages="+strconv.Itoa(interior), "cover=/"+filepath.ToSlash(work("cover-"+s.edition)), "interior=/"+filepath.ToSlash(work("interior-"+s.edition)))...); err != nil {
+			"layout="+s.layout, "pages="+strconv.Itoa(interior), "cover=/"+filepath.ToSlash(work("cover-"+s.edition)), "interior=/"+filepath.ToSlash(work("interior-"+s.edition)),
+			"supply=/"+filepath.ToSlash(work("supply-home")), "supply-pages="+strconv.Itoa(supply))...); err != nil {
 			return nil, fmt.Errorf("%s: %w", s.file, err)
 		}
 	}
 
 	sides := map[string]int{
 		b.name + "-proof.pdf": interior + 4, b.name + "-cover.pdf": 2, b.name + "-interior.pdf": interior / 2,
-		b.name + "-supply-list.pdf": 4, b.name + "-workbook-letter.pdf": interior + 4, b.name + "-supply-list-letter.pdf": 4,
+		b.name + "-supply-list.pdf": supply, b.name + "-workbook-letter.pdf": interior + 4 + supply,
 	}
-	for _, f := range []string{"proof", "supply-list", "cover", "interior", "workbook-letter", "supply-list-letter"} {
+	for _, f := range []string{"proof", "supply-list", "cover", "interior", "workbook-letter"} {
 		file := b.name + "-" + f + ".pdf"
 		unit := "pages"
 		if f == "cover" || f == "interior" {

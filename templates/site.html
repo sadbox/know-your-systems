@@ -95,20 +95,13 @@
 
 <section class="wrap block" id="print">
   <h2>Or print it at home</h2>
-  <div class="cards">
-    <article class="card">
-      <h3>The workbook</h3>
+  <article class="card">
+      <h3>The workbook and supply list</h3>
       <p class="facts">{{.Workbook.Pages}} letter pages · PDF, {{.Workbook.Size}}</p>
       <p>Room to write on every page: your shutoffs, your phone numbers, your generator, your plan. Print it single- or double-sided at actual size. There is nothing to fold or staple; clip it together or put it in a binder.</p>
-      <a class="btn" href="{{.Workbook.File}}">Download the workbook</a>
-    </article>
-    <article class="card">
-      <h3>The two-week supply list</h3>
-      <p class="facts">{{.Supply.Pages}} letter pages · PDF, {{.Supply.Size}}</p>
-      <p>What to keep on hand for two weeks, and how long each thing keeps. Tick each item in pencil and write the date you bought it. Take it to the store with you.</p>
-      <a class="btn" href="{{.Supply.File}}">Download the supply list</a>
-    </article>
-  </div>
+      <p>The last four pages are the two-week supply list: what to keep on hand, and how long each thing keeps. Tick each item in pencil, write the date you bought it, and take those pages to the store with you.</p>
+      <a class="btn" href="{{.Workbook.File}}">Download the workbook and list</a>
+  </article>
   <p class="n">Keep the printed copy where everyone can find it: in your outage bucket, a kitchen drawer, or with the flashlights.</p>
 </section>
 
@@ -239,10 +232,9 @@
 
   <section class="block">
     <h2>Letter size, for printing at home</h2>
-    <p class="n">The same files the website offers: plain letter paper on any desk printer, nothing to fold, staple or laminate.</p>
+    <p class="n">The same file the website offers: plain letter paper on any desk printer, nothing to fold, staple or laminate.</p>
     <div class="cards">
-      {{template "kit-card" (kit "Workbook, letter size" .Workbook "pages" "<p>Every page enlarged onto its own letter page, worded for loose sheets.</p>")}}
-      {{template "kit-card" (kit "Supply list, letter size" .Supply "pages" "<p>Worded for pencil on plain paper.</p>")}}
+      {{template "kit-card" (kit "Workbook and supply list, letter size" .Workbook "pages" "<p>Every booklet page enlarged onto its own letter page, worded for loose sheets, then the supply list worded for pencil on plain paper.</p>")}}
     </div>
   </section>
   {{/* How to change the workbook: only once it is licensed for that (-cc-by-sa). */}}

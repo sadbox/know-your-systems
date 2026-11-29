@@ -70,7 +70,7 @@ light is a thin solid one (`lines` in `typst/kit.typ`, in whole dots of a 600 dp
 
 The green, orange and blue headings, the tinted boxes and the woodchuck are screen colours, as in every
 other file, and the printer mixes its own toners for them. The files people read on a screen or print
-at home (the proof and the two home-print editions) are screen colour throughout, which every viewer
+at home (the proof and the home-print edition) are screen colour throughout, which every viewer
 shows the same way.
 
 That split comes from test prints on the team's laser printer over AirPrint (November 2026). With the
@@ -118,20 +118,19 @@ straight from the page files, not stitched from page PDFs: Typst wraps a placed 
   (`tofu/monitoring/synthetics.tf`), with the other sites' "website down" alert.
 
 
-## Home-print editions and the website
+## The home-print edition and the website
 
     ./kys site                                    # the PDFs and the website, to ./site, for https://knowyoursystems.org/
     ./kys site -site-url https://example.org/     # the same, for another address (used in the link-preview tags)
 
-Two more PDFs are built for anyone to print on a desk printer. The website offers only these:
+One more PDF is built for anyone to print on a desk printer. The website offers only this one:
 
 | File | What it is |
 |---|---|
-| `out/know-your-systems-workbook-letter.pdf` | Every booklet page in reading order, enlarged 1.28x onto its own portrait letter page (about 14 pt type). Print single- or double-sided; nothing to fold or staple. |
-| `out/know-your-systems-supply-list-letter.pdf` | The supply list worded for pencil on plain paper instead of a wet-erase marker on a laminated sheet. |
+| `out/know-your-systems-workbook-letter.pdf` | Every booklet page in reading order, enlarged 1.28x onto its own portrait letter page (about 14 pt type), then the supply list worded for pencil on plain paper instead of a wet-erase marker on a laminated sheet. Print single- or double-sided; nothing to fold or staple. |
 
 The wording differences are marked in the page files: `#kit[…]` prints in the printed kit only and
-`#home-only[…]` in the home-print editions only. They cover pencil instead of a wet-erase marker on the
+`#home-only[…]` in the home-print edition only. They cover pencil instead of a wet-erase marker on the
 supply list, the supply list's name on the Food page, and page names ("the Know your town page") where
 the booklet says "inside the front cover". The build fit-checks both home editions too.
 
