@@ -42,7 +42,7 @@
 // One finished page.
 #let render(p) = {
   let sheet = p.kind == "sheet"
-  let inset = if sheet { (top: .38in, bottom: .3in, x: .46in) }
+  let inset = if sheet { sheet-inset }
     else if p.id == "front-cover" { (top: .42in, bottom: .4in, x: .45in) }
     else if p.left { (top: .4in, bottom: .3in, left: .42in, right: .5in) }
     else { (top: .4in, bottom: .3in, left: .5in, right: .42in) }
