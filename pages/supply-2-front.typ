@@ -12,4 +12,4 @@
   #supply-section(supply-list.tools, blank: 3)
   #supply-section(supply-list.vehicle, blank: 3)
 ]
-#sheet-foot[Know your systems · Local woodchuck know-how from central Vermont][knowyoursystems.org · info\@knowyoursystems.org][Sheet 2, front]
+#sheet-foot[Local woodchuck know-how from central Vermont][knowyoursystems.org · info\@knowyoursystems.org][Sheet 2, front]

@@ -71,6 +71,8 @@ text = "*Local woodchuck know-how from central Vermont.* A collaboration of the 
 [share-alike]
 # Printed only when the build is told to (-cc-by-sa): every author and organization has to agree first.
 text = "*Share it.* Copy and adapt it for your town under CC BY-SA 4.0: credit us and share alike. creativecommons.org/licenses/by-sa/4.0"
+# The license's name alone, for the foot of each supply list side, which has no room for the sentence.
+short = "CC BY-SA 4.0"
 
 [supply-list]
 # Not on the website: the lines under the supply list's title, on all four sides.

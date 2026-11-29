@@ -21,4 +21,4 @@
 ][
   #supply-section(none, blank: 6)
 ]
-#sheet-foot[Know your systems · Local woodchuck know-how from central Vermont][knowyoursystems.org · info\@knowyoursystems.org][Sheet 2, back]
+#sheet-foot[Local woodchuck know-how from central Vermont][knowyoursystems.org · info\@knowyoursystems.org][Sheet 2, back]

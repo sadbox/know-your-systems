@@ -11,4 +11,4 @@
   #supply-section(supply-list.water, blank: 2)
   #supply-section(supply-list.fuel, blank: 2)
 ]
-#sheet-foot[Know your systems · Local woodchuck know-how from central Vermont][knowyoursystems.org · info\@knowyoursystems.org][Sheet 1, front]
+#sheet-foot[Local woodchuck know-how from central Vermont][knowyoursystems.org · info\@knowyoursystems.org][Sheet 1, front]

@@ -419,9 +419,11 @@
     grid(columns: (1fr, 1fr), column-gutter: gutter, column(first), column(second))
   }))
 }
-// The line at the foot of a sheet, whatever room is left above it.
+// The line at the foot of a sheet, whatever room is left above it. A supply list travels without
+// the booklet, so once the workbook is licensed (-cc-by-sa) each side names the license after the
+// web address. It has to stay on one line: the build says so if it does not.
 #let sheet-foot(start, web, end) = v(1fr) + part(above: .1in, blk(width: 100%, stroke: (top: lines.rule), inset: (top: .06in),
-  grid(columns: (auto, 1fr, auto), align: (left + horizon, center + horizon, right + horizon),
+  grid(columns: (auto, 1fr, auto), column-gutter: .12in, align: (left + horizon, center + horizon, right + horizon),
     bc(7.6pt, weight: 600, tracking: .13em, lh: 1, start),
-    bc(8.2pt, weight: 600, tracking: .04em, up: false, lh: 1, web),
+    one-line(bc(8.2pt, weight: 600, tracking: .04em, up: false, lh: 1, web + if cc-by-sa [ · #shared.share-alike.short])),
     bc(7.6pt, weight: 600, tracking: .13em, lh: 1, end))))
