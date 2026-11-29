@@ -394,11 +394,11 @@
   inset: (bottom: .015in + 2pt), stroke: (bottom: .75pt + c.green2),
   [], bc(11.6pt, tracking: .05em, fill: c.green, heading), [], align(center, bc(8.6pt, tracking: .07em, [Date]))))
 // One section of the supply list: a block from shared/supply-list.typ (supply-list.food), then
-// some blank rows. With none: a headed run of blank rows.
-#let supply-section(section, blank: 0) = {
+// some blank rows. With none: a headed run of blank rows, under the name given (if any).
+#let supply-section(section, blank: 0, name: [~]) = {
   show heading.where(level: 2): it => supply-head(it.body)
   show list: it => supply-rows(it.children.map(item => item.body))
-  if section == none { supply-head([~]) } else { section }
+  if section == none { supply-head(name) } else { section }
   if blank > 0 { supply-rows(([~],) * blank) }
 }
 // The two columns of a list side. Every row is the same height on every side; the blank rows at
