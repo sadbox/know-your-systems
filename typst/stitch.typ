@@ -2,7 +2,8 @@
 // laid out again here: both files place pages of the PDFs that pages.typ made (layout=pages).
 //
 //   --input layout=proof     every booklet page in reading order, the cover pages on a tint that stands in for the stock
-//   --input layout=letter    every booklet page enlarged onto its own portrait letter page
+//   --input layout=letter    every booklet page enlarged onto its own portrait letter page, then the
+//                            supply list, which is letter size already (--input supply=…)
 //   --input cover=…  --input interior=…   the page PDFs (paths from the project root)
 //
 // Only for screen colour (RGB): Typst wraps a placed PDF page in an sRGB group, so the files the
@@ -27,4 +28,7 @@
   for i in (1, 2) { big(cover(i, scale: 1.28)) }
   for i in range(1, n + 1) { big(inside(i, scale: 1.28)) }
   for i in (3, 4) { big(cover(i, scale: 1.28)) }
+  // The booklet is an even number of pages, so each supply sheet's front falls on a front when
+  // the file is printed two-sided.
+  for i in range(1, int(sys.inputs.at("supply-pages", default: "4")) + 1) { page(..letter, image(sys.inputs.supply, page: i, width: 8.5in)) }
 } else { panic("stitch: no layout named " + layout) }
