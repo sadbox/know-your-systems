@@ -179,8 +179,9 @@ repeat it. The check-up lists are in the booklet only (pages 12, 20 and 21).
    actual size. Pages 1 and 2 make sheet 1; pages 3 and 4 make sheet 2.
 2. Laminate each in a matte letter pouch (9 x 11 1/2 in), not glossy: matte takes a wet-erase marker
    better. Nothing needs trimming.
-3. Punch a grommet through the clear border in the top-left corner of each sheet and put the two
-   sheets on a metal ring.
+3. Set a 3/8 in self-piercing grommet on the target printed in the top-left corner of each sheet's
+   front, and put the two sheets on a metal ring. The corner is kept clear on both sides for a flange
+   up to 0.8 in across (`grommet` in `typst/kit.typ`).
 4. Hand them out with a wet-erase marker. People tick a box and write the date they bought or replaced
    the item; a damp cloth clears it.
 

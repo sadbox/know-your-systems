@@ -358,7 +358,24 @@
 
 // ---------- the supply list: letter sheets, boxes sized for a wet-erase marker ----------
 #let sup = (dw: .98in, dbox: .39in, dgap: .11in, tbox: .22in, tick: .32in, dcol: 1.06in)
-// The top of a side. The team punches a grommet through the top-left corner of each laminated
+// A supply sheet's margins (page.typ lays the sheet out with them), and the grommet that holds the
+// two laminated sheets on a ring: a 3/8 in self-piercing grommet through the top-left corner of
+// each front. `hole` is the grommet's size; `flange` is the widest its outer ring comes (they run
+// from about .7 to .8 in); `at` is how far its centre sits from the sheet's top and left edges;
+// `clear` is the room kept between the flange and anything printed.
+#let sheet-inset = (top: .38in, bottom: .3in, x: .46in)
+#let grommet = (hole: .375in, flange: .8in, at: .52in, clear: .1in)
+// Where the grommet goes: its hole, drawn on the front of a laminated sheet with a cross at the
+// centre. The set grommet covers the mark.
+#let grommet-target = {
+  let r = grommet.hole / 2
+  place(top + left, dx: grommet.at - sheet-inset.x - r, dy: grommet.at - sheet-inset.top - r, box(width: 2 * r, height: 2 * r, {
+    place(circle(radius: r, stroke: lines.write))
+    place(center + horizon, line(length: r, stroke: lines.rule))
+    place(center + horizon, line(length: r, angle: 90deg, stroke: lines.rule))
+  }))
+}
+// The top of a side. The team sets a grommet through the top-left corner of each laminated
 // sheet (seen from the front), so on a front the heading starts to the right of it; on a back,
 // where that corner is top right, the woodchuck moves to the left and the heading follows it.
 #let supply-top(eyebrow, heading, art: "groundhog-spot", back: false) = {
@@ -367,9 +384,14 @@
     pad(bottom: .04in, display(30pt, .95, tracking: .012em, fill: c.green, heading))
   }
   let chuck = pad(top: -.2in, picture(art, width: .92in))
-  blk(width: 100%, stroke: (bottom: 2.5pt + c.green), inset: (bottom: .05in),
+  // On a front the heading starts clear of the grommet's flange, and the laminated sheet shows
+  // where the grommet goes (the home-print list is not laminated, and has no mark).
+  let keep = grommet.at + grommet.flange / 2 + grommet.clear - sheet-inset.x
+  blk(width: 100%, stroke: (bottom: 2.5pt + c.green), inset: (bottom: .05in), {
+    if not back and not home { grommet-target }
     if back { grid(columns: (auto, 1fr), column-gutter: .16in, align: bottom, chuck, words) }
-    else { grid(columns: (1fr, auto), column-gutter: .1in, align: bottom, pad(left: .44in, words), chuck) })
+    else { grid(columns: (1fr, auto), column-gutter: .1in, align: bottom, pad(left: keep, words), chuck) }
+  })
 }
 #let supply-note(body) = part(above: .07in, below: .02in, tx(10.2pt, lh: 1.2, style: "italic", body))
 #let supply-how = supply-note(words(if home { shared.supply-list.home } else { shared.supply-list.kit }))
