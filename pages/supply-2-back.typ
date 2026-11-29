@@ -14,6 +14,6 @@
   #supply-section(supply-list.fuel, blank: 2)
   #supply-section(none, name: [Anything else], blank: 4)
 ][
-  #supply-section(none, name: [Anything else], blank: 11)
+  #supply-section(none, name: [Anything else], blank: 12)
 ]
 #sheet-foot[Local woodchuck know-how from central Vermont][knowyoursystems.org · info\@knowyoursystems.org][Sheet 2, back]

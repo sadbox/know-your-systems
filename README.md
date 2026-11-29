@@ -57,7 +57,7 @@ the standard library.
 |---|---|
 | `out/know-your-systems-cover.pdf` | Cover. One letter sheet, two sides: outside (back, front) and inside (Know your town, Home map). Black toner only: the build measures it and fails if any side takes colour. |
 | `out/know-your-systems-interior.pdf` | Inside pages laid out as printer spreads. Six letter sheets, twelve sides. Full color. |
-| `out/know-your-systems-supply-list.pdf` | The laminated two-week supply list: two sheets, four sides. Sheet 1: food, water and fuel, then the Medical and Household lists. Sheet 2: Hardware list, then the outage bucket, safety notes and "Anything else". A date box for each item, and blank rows at the end of every section. |
+| `out/know-your-systems-supply-list.pdf` | The laminated two-week supply list: two sheets, four sides. Sheet 1: food and water, with the outage bucket and the two-week note, then the Medical and Household lists. Sheet 2: Hardware list, then the safety notes, fuel and "Anything else". A date box for each item, and blank rows at the end of every section. |
 | `out/know-your-systems-proof.pdf` | Every booklet page in reading order at 5.5 x 8.5 in, for review on screen, in screen colours (RGB). Cover pages are tinted light orange here to suggest the stock; the cover PDF itself has no tint. |
 
 ### Colour
@@ -204,8 +204,10 @@ in each column; when the build says a side is too tall, take a blank row out. Th
 one column of a side ends a whole row or more above the other, and says which, so adding or dropping an
 item cannot leave the two uneven unnoticed.
 
-Sections are placed so the columns come out even: fuel sits with food and water on sheet 1 (the things
-with a shelf life), and the vehicle kit sits under tools on sheet 2.
+Sections are placed so the columns come out even, and so the list opens and closes sensibly: the outage
+bucket heads the second column of sheet 1's front, with the two-week note at its foot; fuel sits on the
+last side under the safety notes (flame, stoves, chainsaws), beside the rows for anything else; and the
+vehicle kit sits under tools on sheet 2.
 
 ## The lists and the shared text
 
