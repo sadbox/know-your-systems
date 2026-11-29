@@ -384,9 +384,9 @@
     pad(bottom: .04in, display(30pt, .95, tracking: .012em, fill: c.green, heading))
   }
   let chuck = pad(top: -.2in, picture(art, width: .92in))
-  // On a front the heading starts clear of the grommet's flange, and the laminated sheet shows
-  // where the grommet goes (the home-print list is not laminated, and has no mark).
-  let keep = grommet.at + grommet.flange / 2 + grommet.clear - sheet-inset.x
+  // On a laminated sheet's front the heading starts clear of the grommet's flange, and the sheet
+  // shows where the grommet goes. The home-print list has no grommet: no mark, and no room kept.
+  let keep = if home { 0in } else { grommet.at + grommet.flange / 2 + grommet.clear - sheet-inset.x }
   blk(width: 100%, stroke: (bottom: 2.5pt + c.green), inset: (bottom: .05in), {
     if not back and not home { grommet-target }
     if back { grid(columns: (auto, 1fr), column-gutter: .16in, align: bottom, chuck, words) }
