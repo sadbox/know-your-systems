@@ -53,7 +53,8 @@ main{padding-bottom:3rem}
 .home main{background:var(--paper);padding-bottom:5rem}   /* the room above the footer is main's own here, so it is paper */
 .home .site-foot{margin-top:0}
 .cover{background:var(--stock);color:#000}
-.cover-grid{display:grid;gap:1.25rem;padding-top:1.5rem}
+/* The words and the drawing end the same distance above the bar as the first section starts below it. */
+.cover-grid{display:grid;gap:1.25rem;padding-top:1.5rem;padding-bottom:2.67rem}
 .made{margin:0;border-top:4px solid #000;padding-top:.6rem}
 .made span{display:inline-block;border:2px solid #000;padding:.3rem .6rem .25rem;font:800 .95rem/1.1 var(--head);text-transform:uppercase;letter-spacing:.13em}
 .title{font:800 clamp(2.9rem,12vw,5.4rem)/.87 var(--head);text-transform:uppercase;margin:.9rem 0 0;letter-spacing:-.005em;max-width:9ch}
