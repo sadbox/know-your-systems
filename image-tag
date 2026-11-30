@@ -2,7 +2,7 @@
 # Prints the tag of the image this checkout builds with, made from what goes into the image: the
 # Typst version the Dockerfile pins and a hash of the Dockerfile and the generator's source, e.g.
 # typst-0.15.1-3f2a9c1b2d4e. Any change to those is a new tag, so a tag always names one
-# generator. ./kys pulls it, and image.yaml publishes it.
+# generator. ./workbook pulls it, and image.yaml publishes it.
 set -eu
 cd "$(dirname "$0")"
 version=$(sed -n 's/^FROM ghcr\.io\/typst\/typst:\([0-9.]*\)@.*/\1/p' Dockerfile)

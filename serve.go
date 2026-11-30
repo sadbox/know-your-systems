@@ -1,8 +1,8 @@
 package main
 
-// kys serve: the website and its PDFs on this computer, rebuilt whenever a source file is saved.
+// workbook serve: the website and its PDFs on this computer, rebuilt whenever a source file is saved.
 // A way to see a change, not a way to host the site: knowyoursystems.org is the static files
-// kys site writes.
+// workbook site writes.
 
 import (
 	"context"

@@ -2,10 +2,10 @@ package main
 
 // Checks that run beside the build (.github/workflows):
 //
-//	kys diff OLD   what a change did to the printed pages: every PDF in OLD against the same one
+//	workbook diff OLD   what a change did to the printed pages: every PDF in OLD against the same one
 //	               in ./out, page by page, as pictures (ci.yaml, on every pull request)
-//	kys links      every web address the print shows still answers (checks.yaml, monthly)
-//	kys facts      the checklist of every phone number and web address in the print, for a person
+//	workbook links      every web address the print shows still answers (checks.yaml, monthly)
+//	workbook facts      the checklist of every phone number and web address in the print, for a person
 //	               to re-verify before the fall reprint (checks.yaml, each September)
 
 import (
@@ -38,7 +38,7 @@ func visualDiff(oldDir, newDir, outDir string) (string, error) {
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return "", err
 	}
-	tmp, err := os.MkdirTemp("", "kys-diff-")
+	tmp, err := os.MkdirTemp("", "workbook-diff-")
 	if err != nil {
 		return "", err
 	}

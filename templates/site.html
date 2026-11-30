@@ -1,4 +1,4 @@
-{{/* The website. Written to <site>/ by `kys site`; see site.go. It is a place to get the
+{{/* The website. Written to <site>/ by `workbook site`; see site.go. It is a place to get the
       PDFs, not a place to fill anything in: the workbook has to work with the power and internet out.
       Text shared with the print is shared/text.toml, here as .Shared: {{stars …}} turns a line
       of it into HTML (*stars* are bold). Only the wording around it lives here. */}}
@@ -247,7 +247,7 @@
       <dt>Change a page on GitHub</dt>
       <dd>The source is at <a href="{{.Repo}}">{{.RepoName}}</a>. Each page of the booklet is one file in <a href="{{.Repo}}/tree/main/pages"><code>pages/</code></a>. Open the file, choose the pencil, change the words and propose the change. Every proposal is built for you, and the build says which page it is if your words no longer fit.</dd>
       <dt>Build your own</dt>
-      <dd>You need <a href="https://www.docker.com/">Docker</a> and git, and nothing else. Clone the repository and run <code>./kys serve</code>: it shows the website and every PDF at <code>localhost:8080</code>, and builds them again each time you save a file. <code>./build</code> writes the finished files. The <a href="{{.Repo}}#readme">README</a> lists every piece a page can use.</dd>
+      <dd>You need <a href="https://www.docker.com/">Docker</a> and git, and nothing else. Clone the repository and run <code>./workbook serve</code>: it shows the website and every PDF at <code>localhost:8080</code>, and builds them again each time you save a file. <code>./build</code> writes the finished files. The <a href="{{.Repo}}#readme">README</a> lists every piece a page can use.</dd>
       <dt>What to change for another town</dt>
       <dd>The Vermont phone numbers and the credit are in <code>shared/text.toml</code>. The front and back covers are <code>pages/front-cover.typ</code> and <code>pages/back-cover.typ</code>. The edition’s name is the <code>EDITION</code> file.</dd>
       <dt>With an AI assistant</dt>

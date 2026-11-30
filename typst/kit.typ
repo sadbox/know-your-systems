@@ -132,7 +132,7 @@
 }
 #let h3(title) = bc(1.08em, tracking: .05em, fill: c.green, title)
 // The page's title: its number (page.typ counts them), the title, and a line under it.
-#let page-number = counter("kys-page")
+#let page-number = counter("workbook-page")
 #let title(heading, sub) = part(below: .07in, blk(width: 100%, inset: (bottom: .07in), stroke: (bottom: 2pt + c.green), context {
   let n = page-number.get().first()
   grid(columns: if n == 0 { (1fr,) } else { (auto, 1fr) }, column-gutter: .11in, align: horizon,

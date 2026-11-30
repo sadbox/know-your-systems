@@ -1,12 +1,12 @@
-// Command kys builds the Emergency Preparedness Workbook ("Know Your Systems"): the booklet PDFs
+// Command workbook builds the Emergency Preparedness Workbook ("Know Your Systems"): the booklet PDFs
 // and the website that offers them.
 //
-//	kys pdf      the PDFs, into ./out
-//	kys site     the PDFs and the website, into ./site
-//	kys serve    the same, served on this computer and rebuilt whenever a source file is saved
-//	kys diff     compare the PDFs in another directory with ./out, page by page
-//	kys links    fetch every web address the print shows
-//	kys facts    list every printed phone number and web address, to re-verify
+//	workbook pdf      the PDFs, into ./out
+//	workbook site     the PDFs and the website, into ./site
+//	workbook serve    the same, served on this computer and rebuilt whenever a source file is saved
+//	workbook diff     compare the PDFs in another directory with ./out, page by page
+//	workbook links    fetch every web address the print shows
+//	workbook facts    list every printed phone number and web address, to re-verify
 //
 // The pages are written in Typst markup (pages/, shared/) and styled by typst/kit.typ. Typst
 // measures every page (the build fails if any page's content does not fit), then sets the same
@@ -29,7 +29,7 @@
 // each toner every side takes. The files people read on a screen or print at home (the proof and
 // the home-print edition) are screen colour throughout, which looks the same in every viewer.
 //
-// Only the Go standard library is used. Typst and Ghostscript must be installed; ./kys runs this
+// Only the Go standard library is used. Typst and Ghostscript must be installed; ./workbook runs this
 // in the container that has them.
 package main
 
@@ -55,16 +55,16 @@ const (
 	shareTyp  = "typst/share-image.typ"
 )
 
-const usage = `kys builds the Emergency Preparedness Workbook from this checkout.
+const usage = `workbook builds the Emergency Preparedness Workbook from this checkout.
 
-  kys pdf      build the PDFs into ./out
-  kys site     build the PDFs and the website (./site)
-  kys serve    build the website, serve it on this computer, and rebuild when a source file is saved
-  kys diff OLD compare every PDF in the directory OLD with the same one in ./out, page by page
-  kys links    fetch every web address in the print
-  kys facts    print the checklist of every phone number and web address in the print
+  workbook pdf      build the PDFs into ./out
+  workbook site     build the PDFs and the website (./site)
+  workbook serve    build the website, serve it on this computer, and rebuild when a source file is saved
+  workbook diff OLD compare every PDF in the directory OLD with the same one in ./out, page by page
+  workbook links    fetch every web address in the print
+  workbook facts    print the checklist of every phone number and web address in the print
 
-"kys <command> -h" lists a command's options.
+"workbook <command> -h" lists a command's options.
 `
 
 // builder runs Typst and Ghostscript on the checkout in the current directory.
@@ -76,7 +76,7 @@ type builder struct {
 	tplDir    string // the website's templates
 	edition   string
 	lenient   bool // -allow-overflow
-	quiet     bool // leave the spare-room and toner tables out of the log (a rebuild in kys serve)
+	quiet     bool // leave the spare-room and toner tables out of the log (a rebuild in workbook serve)
 }
 
 // pageSet is one run of typst/pages.typ: the pages of a set, each exactly once.
@@ -107,7 +107,7 @@ func main() {
 	case "help", "-h", "-help", "--help":
 		fmt.Print(usage)
 	default:
-		fmt.Fprintf(os.Stderr, "kys: no command %q\n\n%s", cmd, usage)
+		fmt.Fprintf(os.Stderr, "workbook: no command %q\n\n%s", cmd, usage)
 		os.Exit(2)
 	}
 	if err != nil {
@@ -115,9 +115,10 @@ func main() {
 	}
 }
 
-// runBuild is kys pdf, kys site and kys serve: each builds the PDFs, the last two the website too.
+// runBuild is workbook pdf, workbook site and workbook serve: each builds the PDFs, the last two the
+// website too.
 func runBuild(cmd string, args []string) error {
-	fs := flag.NewFlagSet("kys "+cmd, flag.ExitOnError)
+	fs := flag.NewFlagSet("workbook "+cmd, flag.ExitOnError)
 	b := &builder{}
 	fs.StringVar(&b.outDir, "out", "out", "directory the PDFs go to, inside this checkout")
 	fs.StringVar(&b.name, "name", "know-your-systems", "base name for the PDF files")
@@ -138,7 +139,7 @@ func runBuild(cmd string, args []string) error {
 		return err
 	}
 	if fs.NArg() > 0 {
-		return fmt.Errorf("kys %s: unexpected %q", cmd, fs.Arg(0))
+		return fmt.Errorf("workbook %s: unexpected %q", cmd, fs.Arg(0))
 	}
 	if err := b.findTools(*typst); err != nil {
 		return err
@@ -172,14 +173,14 @@ func runBuild(cmd string, args []string) error {
 }
 
 func runDiff(args []string) error {
-	fs := flag.NewFlagSet("kys diff", flag.ExitOnError)
+	fs := flag.NewFlagSet("workbook diff", flag.ExitOnError)
 	outDir := fs.String("out", "out", "directory holding the new PDFs")
 	to := fs.String("to", "diff", "where the pictures of changed pages go")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if fs.NArg() != 1 {
-		return errors.New("kys diff: name the directory holding the old PDFs, e.g. kys diff ../other-checkout/out")
+		return errors.New("workbook diff: name the directory holding the old PDFs, e.g. workbook diff ../other-checkout/out")
 	}
 	summary, err := visualDiff(fs.Arg(0), *outDir, *to)
 	if err == nil {
@@ -189,7 +190,7 @@ func runDiff(args []string) error {
 }
 
 func runFacts(args []string) error {
-	fs := flag.NewFlagSet("kys facts", flag.ExitOnError)
+	fs := flag.NewFlagSet("workbook facts", flag.ExitOnError)
 	edition := fs.String("edition", defaultEdition(), "the edition the checklist is for (default: the EDITION file, else this month)")
 	if err := fs.Parse(args); err != nil {
 		return err
