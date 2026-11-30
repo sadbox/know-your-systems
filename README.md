@@ -5,8 +5,8 @@ Vermont. A half-letter booklet, folded and stapled, that replaces the "Be Prepar
 Twenty-four inside pages on six letter sheets, set in 11 pt type, a cover sheet printed in one ink on light
 orange stock, and a two-week supply list on two letter-size sheets to laminate.
 
-A collaboration of the towns of Tunbridge and Royalton and the Two Rivers-Ottauquechee Regional
-Commission (TRORC). Written by James McGuire, Brenda Field, Ari Lattanzi and Brad Salzmann.
+A collaboration of the town of Tunbridge and the Two Rivers-Ottauquechee Regional Commission (TRORC).
+Written by James McGuire, Brenda Field and Ari Lattanzi.
 
 ## Build
 

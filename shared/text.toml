@@ -66,7 +66,7 @@ text = "*VT-Alert:* sign up at vtalert.gov and choose your towns and counties an
 
 [credit]
 # {edition} is replaced by the edition's month and year (the EDITION file).
-text = "*Local woodchuck know-how from central Vermont.* A collaboration of the towns of Tunbridge and Royalton and the Two Rivers-Ottauquechee Regional Commission (TRORC). Written by James McGuire, Brenda Field, Ari Lattanzi and Brad Salzmann. Special thanks to Kevin Geiger. Cover illustration from a photograph by James McGuire. {edition}."
+text = "*Local woodchuck know-how from central Vermont.* A collaboration of the town of Tunbridge and the Two Rivers-Ottauquechee Regional Commission (TRORC). Written by James McGuire, Brenda Field and Ari Lattanzi. Special thanks to Kevin Geiger and Brad Salzmann. Cover illustration from a photograph by James McGuire. {edition}."
 
 [share-alike]
 # The workbook's license, agreed by every author and organization: on the back cover and the website.
