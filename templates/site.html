@@ -112,8 +112,7 @@
     <p>The print kit has every file we print from, the paper and tools we use, and each step: printing, folding, stapling, trimming and laminating.</p>
     <a class="btn" href="{{.KitPath}}/">Open the print kit</a>
     <p class="n">Questions about printing a batch? <a href="mailto:info@knowyoursystems.org?subject=Printing%20booklets">Email us</a>.</p>
-    {{/* Any invitation to change the wording waits for the CC BY-SA license (-cc-by-sa). */}}
-    {{if ccbysa}}<p class="n">Want different wording for your town? <a href="{{.KitPath}}/#edit">Make your own edition</a>. {{stars (index .Shared "share-alike").text}}</p>{{end}}
+    <p class="n">Want different wording for your town? <a href="{{.KitPath}}/#edit">Make your own edition</a>. {{stars (index .Shared "share-alike").text}}</p>
   </div>
 </section>
 
@@ -173,9 +172,9 @@
 </header>
 <main class="wrap">
   <p class="lede">Everything we print, and how we print, fold and staple it. Use it to make copies for your town.</p>
-  {{if ccbysa}}<p class="n">{{stars (index .Shared "share-alike").text}}</p>{{end}}
-  {{if ccbysa}}<p class="n">Want different wording for your town, or to help fix ours? <a href="#edit">Make your own edition</a>.</p>{{end}}
-  <p class="build">{{.Edition}} edition{{if .Commit}} · built from {{if and ccbysa (commitURL .Commit)}}<a href="{{.Repo}}/commit/{{.Commit}}"><code>{{.Commit}}</code></a>{{else}}<code>{{.Commit}}</code>{{end}}{{end}} on {{.Built}}</p>
+  <p class="n">{{stars (index .Shared "share-alike").text}}</p>
+  <p class="n">Want different wording for your town, or to help fix ours? <a href="#edit">Make your own edition</a>.</p>
+  <p class="build">{{.Edition}} edition{{if .Commit}} · built from {{if commitURL .Commit}}<a href="{{.Repo}}/commit/{{.Commit}}"><code>{{.Commit}}</code></a>{{else}}<code>{{.Commit}}</code>{{end}}{{end}} on {{.Built}}</p>
 
   <section class="block">
     <h2>Paper and tools</h2>
@@ -237,8 +236,8 @@
       {{template "kit-card" (kit "Workbook and supply list, letter size" .Workbook "pages" "<p>Every booklet page enlarged onto its own letter page, worded for loose sheets, then the supply list worded for pencil on plain paper.</p>")}}
     </div>
   </section>
-  {{/* How to change the workbook: only once it is licensed for that (-cc-by-sa). */}}
-  {{if ccbysa}}<section class="block" id="edit">
+  {{/* How to change the workbook, and the two licenses: CC BY-SA 4.0 for the workbook, MIT for the generator. */}}
+  <section class="block" id="edit">
     <h2>Make your own edition</h2>
     <p class="lede">Change the wording for your town, or help us fix ours. Every page is a plain text file of words. The design lives somewhere else, so you can change what a page says without touching how it looks.</p>
     <p class="n">{{stars (index .Shared "share-alike").text}}</p>
@@ -253,8 +252,10 @@
       <dd>The Vermont phone numbers and the credit are in <code>shared/text.toml</code>. The front and back covers are <code>pages/front-cover.typ</code> and <code>pages/back-cover.typ</code>. The edition’s name is the <code>EDITION</code> file.</dd>
       <dt>With an AI assistant</dt>
       <dd>The repository has an <a href="{{.Repo}}/blob/main/AGENTS.md"><code>AGENTS.md</code></a>, which tells a coding assistant how the pages are written and how to check its work. Ask it for the change in plain words.</dd>
+      <dt>The two licenses</dt>
+      <dd>The workbook and the supply list (their words, the cover illustration and the PDFs) are under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Copy, print and change them for any purpose. When you hand your version on, credit us, say so if you changed anything, and put the same license on it. The program that builds the pages is under the <a href="{{.Repo}}/blob/main/LICENSE">MIT license</a>: use it for anything, and keep its license file with every copy, of all of it or a substantial part. The <a href="{{.Repo}}#license">README</a> has the detail.</dd>
     </dl>
-  </section>{{end}}
+  </section>
 </main>
 {{template "site-foot" .}}
 {{end}}

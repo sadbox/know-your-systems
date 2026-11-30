@@ -30,7 +30,6 @@ Arguments pass through, e.g. `./build -edition "March 2027"`.
 
 `./kys pdf -h` and the like list a command's options: `-edition "March 2027"` (the back-cover credit;
 default: the `EDITION` file), `-allow-overflow` (while editing: build even if a page does not fit),
-`-cc-by-sa` (the CC BY-SA 4.0 notice and the website's link to the source; off until every author agrees),
 and for the website `-site-url https://example.org/` (another address, for the link-preview tags).
 
 The pages are written in [Typst](https://typst.app) markup. Typst sets them from the fonts in
@@ -328,9 +327,31 @@ The cover illustration is from a photograph by James McGuire. To swap it, replac
 
 ## License
 
-The generator is MIT-licensed (`LICENSE`): the Go code, the Typst code in `typst/`, the scripts, the
-Dockerfiles, the workflows, and the website's stylesheet and template markup.
+There are two things in this repository, and each has its own license.
 
-The workbook and the supply list themselves are not: their wording (in `pages/` and `shared/`), the cover
-illustration and its source photograph (`assets/`, `art/`) and the PDFs built from them belong to their
-authors. The fonts in `assets/fonts/` carry their own SIL Open Font License.
+**The workbook and the supply list: CC BY-SA 4.0.** Their wording (`pages/` and `shared/`), the cover
+illustration and its source photograph (`assets/`, `art/`) and the PDFs built from them are licensed by
+their authors under
+[Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/)
+(`LICENSE-CC-BY-SA`). You may copy, print, hand out and change them, for any purpose, as long as you:
+
+- credit the authors, as the back cover's credit does;
+- name the license and link to it, and say so if you changed anything;
+- put the same license on your version if you hand it on, so the next town can do what you did.
+  (A version you keep to yourself owes nobody anything.)
+
+**The generator: MIT.** The Go code, the Typst code in `typst/`, the scripts, the Dockerfiles, the
+workflows, and the website's stylesheet and template markup are MIT-licensed (`LICENSE`). Use them for
+anything, including a document that has nothing to do with this one. Keep the `LICENSE` file (the
+copyright notice and the permission notice) with every copy, of all of it or a substantial part.
+
+Why two: Creative Commons licenses are written for words and pictures and are not meant for software,
+and MIT is a software license that says nothing about sharing a booklet alike. In practice:
+
+- An edition for your town, with your wording, built with this generator: the booklet stays CC BY-SA 4.0.
+  Keep our credit, add yours, and keep the license line on the back cover and the supply list.
+- The generator alone, for a different document with none of our wording or artwork: only MIT applies,
+  and your document is yours to license.
+
+This is a summary. The two license files are what count. The fonts in `assets/fonts/` carry their own
+SIL Open Font License.

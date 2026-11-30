@@ -7,7 +7,6 @@
 #let toner-black = sys.inputs.at("black", default: "toner") == "toner"  // black as black toner alone (the print files), or as screen colour
 #let layout-name = sys.inputs.at("layout", default: "pages")        // pages: one to a page; sheets: as the printer's sheets
 #let edition = sys.inputs.at("edition", default: "DRAFT")
-#let cc-by-sa = sys.inputs.at("cc-by-sa", default: "false") == "true"
 
 // ---------- page order and cross references ----------
 // pages/order.txt lists the interior pages, one file name per line, in the order they print.

@@ -72,9 +72,10 @@ or run `./kys diff` against a build of `main`. A build that passes can still loo
 
 ## Things to leave alone unless asked
 
-- `-cc-by-sa`: the license notice and the website's invitation to adapt the workbook are behind this
-  flag, and it stays off until the authors have agreed. Do not turn it on, and do not write license
-  terms into pages or the website.
+- The licenses: the workbook and the supply list are CC BY-SA 4.0 (`LICENSE-CC-BY-SA`) and the
+  generator is MIT (`LICENSE`); the README's License section says which file is which. Every author
+  and organization agreed to the license notice and the credit (`[share-alike]` and `[credit]` in
+  `shared/text.toml`). Do not change either, or the license files.
 - Dependencies: the Go program uses the standard library only.
 - Fonts and artwork: only the files in `assets/`. A new binary file has to be declared in
   `.gitattributes`.

@@ -75,7 +75,6 @@ type builder struct {
 	work      string // the page PDFs the screen files are stitched from: <outDir>/.pages
 	tplDir    string // the website's templates
 	edition   string
-	ccBySA    bool // print the CC BY-SA 4.0 notice (-cc-by-sa)
 	lenient   bool // -allow-overflow
 	quiet     bool // leave the spare-room and toner tables out of the log (a rebuild in kys serve)
 }
@@ -124,7 +123,6 @@ func runBuild(cmd string, args []string) error {
 	fs.StringVar(&b.name, "name", "know-your-systems", "base name for the PDF files")
 	fs.StringVar(&b.edition, "edition", defaultEdition(), "edition line printed in the back-cover credit (default: the EDITION file, else this month)")
 	fs.BoolVar(&b.lenient, "allow-overflow", false, "build even if a page's content is too tall (it will be cut off); for use while editing")
-	fs.BoolVar(&b.ccBySA, "cc-by-sa", false, "print the CC BY-SA 4.0 notice on the back cover and the website, and link the website to the source (off until every author and organization agrees)")
 	typst := fs.String("typst", "", "path to typst (default: $TYPST, then PATH)")
 	var siteDir, commit, siteURL, addr *string
 	if cmd != "pdf" {
@@ -318,7 +316,7 @@ func (b *builder) build() (map[string]int, error) {
 
 // inputs is a page set as Typst's --input values (typst/content.typ reads them).
 func (b *builder) inputs(s pageSet) []string {
-	in := []string{"set=" + s.set, "edition=" + b.edition, "cc-by-sa=" + strconv.FormatBool(b.ccBySA)}
+	in := []string{"set=" + s.set, "edition=" + b.edition}
 	if s.black != "" {
 		in = append(in, "black="+s.black)
 	}

@@ -69,7 +69,7 @@ text = "*VT-Alert:* sign up at vtalert.gov and choose your towns and counties an
 text = "*Local woodchuck know-how from central Vermont.* A collaboration of the towns of Tunbridge and Royalton and the Two Rivers-Ottauquechee Regional Commission (TRORC). Written by James McGuire, Brenda Field, Ari Lattanzi and Brad Salzmann. Special thanks to Kevin Geiger. Cover illustration from a photograph by James McGuire. {edition}."
 
 [share-alike]
-# Printed only when the build is told to (-cc-by-sa): every author and organization has to agree first.
+# The workbook's license, agreed by every author and organization: on the back cover and the website.
 text = "*Share it.* Copy and adapt it for your town under CC BY-SA 4.0: credit us and share alike. creativecommons.org/licenses/by-sa/4.0"
 # The license's name alone, for the foot of each supply list side, which has no room for the sentence.
 short = "CC BY-SA 4.0"

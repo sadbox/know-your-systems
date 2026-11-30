@@ -27,5 +27,5 @@
 
   *More copies? Ideas?* Email info\@knowyoursystems.org. We’ll print them for your town.
 
-  #if cc-by-sa { share-alike }
+  #share-alike
 ]

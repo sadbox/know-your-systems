@@ -62,12 +62,10 @@ func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) e
 		return err
 	}
 	funcs := template.FuncMap{
-		"stars":  func(s string) template.HTML { return stars(s, b.edition) },
-		"pageno": func(name string) (int, error) { return pageNumber(order, name) },
-		"kit":    kitCardOf,
-		"ccbysa": func() bool { return b.ccBySA },
-		// commitURL: the commit can be linked on GitHub (a clean commit, not "abc1234-dirty").
-		"commitURL": func(c string) bool { return c != "" && !strings.HasSuffix(c, "-dirty") },
+		"stars":     func(s string) template.HTML { return stars(s, b.edition) },
+		"pageno":    func(name string) (int, error) { return pageNumber(order, name) },
+		"kit":       kitCardOf,
+		"commitURL": commitURL,
 	}
 	tpl, err := template.New("site").Funcs(funcs).ParseGlob(filepath.Join(b.tplDir, "*.html"))
 	if err != nil {
@@ -195,4 +193,18 @@ type kitCard struct {
 
 func kitCardOf(title string, d download, unit, body string) kitCard {
 	return kitCard{T: title, D: d, Unit: unit, Body: template.HTML(body)} //nolint:gosec // body is a literal in templates/site.html, never outside input
+}
+
+// commitURL reports whether the commit ./build names can be linked on GitHub: a commit's hash, and
+// not "abc1234-dirty" (uncommitted changes) or "unknown" (built outside a git checkout).
+func commitURL(c string) bool {
+	if len(c) < 7 || len(c) > 40 {
+		return false
+	}
+	for _, r := range c {
+		if !strings.ContainsRune("0123456789abcdef", r) {
+			return false
+		}
+	}
+	return true
 }
