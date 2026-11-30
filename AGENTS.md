@@ -14,14 +14,14 @@ things to install are Docker and git.
 
 | Command | What it does |
 |---|---|
-| `./kys serve` | The website and every PDF at `http://localhost:8080`, rebuilt each time a file is saved |
+| `./workbook serve` | The website and every PDF at `http://localhost:8080`, rebuilt each time a file is saved |
 | `./build` | PDFs into `out/`, the website into `site/`, exactly as CI builds them |
-| `./kys pdf` | Only the PDFs |
-| `./kys diff <other checkout>/out` | Which pages changed against another build, with pictures |
-| `./kys links`, `./kys facts` | Check every printed web address; list every printed phone number and address |
+| `./workbook pdf` | Only the PDFs |
+| `./workbook diff <other checkout>/out` | Which pages changed against another build, with pictures |
+| `./workbook links`, `./workbook facts` | Check every printed web address; list every printed phone number and address |
 
 Tests run in the image's own Go, not the machine's:
-`docker build --target test -t kys-test . && docker run --rm kys-test go test -race ./...`
+`docker build --target test -t workbook-test . && docker run --rm workbook-test go test -race ./...`
 
 Do not install Typst, Go or fonts on the machine to get a build working. If the container cannot build
 it, the change is wrong.
@@ -68,7 +68,7 @@ When a page no longer fits, change the content: fewer words, or fewer blank rows
 to make room, and do not pass `-allow-overflow` except to look at a draft.
 
 After a change to the kit, look at the pages, not only at the build: open `out/know-your-systems-proof.pdf`,
-or run `./kys diff` against a build of `main`. A build that passes can still look wrong.
+or run `./workbook diff` against a build of `main`. A build that passes can still look wrong.
 
 ## Things to leave alone unless asked
 

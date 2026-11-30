@@ -1,13 +1,13 @@
 name: image
 
-# The image the workbook is built with (the Dockerfile: the kys generator,
+# The image the workbook is built with (the Dockerfile: the generator,
 # Typst, Ghostscript), ghcr.io/sadbox/know-your-systems. On a PR that
 # changes it: built on both platforms, and the workbook built with it. On
 # main: the same, then published as :latest, sha-<7> and its content tag
 # (./image-tag: typst-<version>-<hash of the Dockerfile and the generator's
 # source>), with provenance and an SBOM, and a GitHub build provenance
-# attestation (the repository is public). ./kys finds the image by that
-# content tag; until this publishes it, ./kys builds it from the checkout.
+# attestation (the repository is public). ./workbook finds the image by that
+# content tag; until this publishes it, ./workbook builds it from the checkout.
 on:
   pull_request:
     paths:

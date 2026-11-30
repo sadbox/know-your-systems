@@ -11,24 +11,24 @@ Commission (TRORC). Written by James McGuire, Brenda Field, Ari Lattanzi and Bra
 ## Build
 
     ./build                           # the PDFs to ./out and the website to ./site
-    ./kys serve                       # the same, at http://localhost:8080, rebuilt whenever you save a file
+    ./workbook serve                  # the same, at http://localhost:8080, rebuilt whenever you save a file
 
 Needs Docker and git, and nothing else. Both run one image, `ghcr.io/sadbox/know-your-systems` (the `Dockerfile`:
 the generator, Typst and Ghostscript), on this checkout, exactly as CI and the website's deploy do.
 Arguments pass through, e.g. `./build -edition "March 2027"`.
 
-`./kys` runs any of the generator's commands in that image:
+`./workbook` runs any of the generator's commands in that image:
 
 | Command | What it does |
 |---|---|
-| `./kys pdf` | The six PDFs, into `./out`. |
-| `./kys site` | The PDFs and the website, into `./site`. `./build` is this, with the commit and its date filled in. |
-| `./kys serve` | Builds the website and serves it on this computer only, at http://localhost:8080 (`KYS_PORT=9000 ./kys serve` for another port). Save a page file and it rebuilds in a few seconds; refresh the browser to see it. The proof is at `/print-kit/`. A mistake, or a page that no longer fits, is reported in the terminal and the last good build stays up. For looking at a change, not for hosting the site. |
-| `./kys diff OLD` | Compares every PDF in the directory `OLD` with the same one in `./out`, page by page. |
-| `./kys links` | Fetches every web address the print shows. |
-| `./kys facts` | Lists every printed phone number and web address, to re-verify. |
+| `./workbook pdf` | The six PDFs, into `./out`. |
+| `./workbook site` | The PDFs and the website, into `./site`. `./build` is this, with the commit and its date filled in. |
+| `./workbook serve` | Builds the website and serves it on this computer only, at http://localhost:8080 (`WORKBOOK_PORT=9000 ./workbook serve` for another port). Save a page file and it rebuilds in a few seconds; refresh the browser to see it. The proof is at `/print-kit/`. A mistake, or a page that no longer fits, is reported in the terminal and the last good build stays up. For looking at a change, not for hosting the site. |
+| `./workbook diff OLD` | Compares every PDF in the directory `OLD` with the same one in `./out`, page by page. |
+| `./workbook links` | Fetches every web address the print shows. |
+| `./workbook facts` | Lists every printed phone number and web address, to re-verify. |
 
-`./kys pdf -h` and the like list a command's options: `-edition "March 2027"` (the back-cover credit;
+`./workbook pdf -h` and the like list a command's options: `-edition "March 2027"` (the back-cover credit;
 default: the `EDITION` file), `-allow-overflow` (while editing: build even if a page does not fit),
 and for the website `-site-url https://example.org/` (another address, for the link-preview tags).
 
@@ -37,7 +37,7 @@ The pages are written in [Typst](https://typst.app) markup. Typst sets them from
 the commit's date, not the build's, so building a commit twice gives the same files.
 
 The image is tagged from what goes into it (`./image-tag`: the Typst version and a hash of the
-`Dockerfile` and the generator's source), so `./kys` always runs the generator that matches the checkout.
+`Dockerfile` and the generator's source), so `./workbook` always runs the generator that matches the checkout.
 It pulls that tag from GHCR, which needs no login: the package is public. If the tag is not there,
 because the `Dockerfile` or the Go code has changed here, it builds the image from the checkout instead,
 which takes a minute the first time. `.github/workflows/image.yaml` publishes it on merge.
@@ -108,19 +108,19 @@ straight from the page files, not stitched from page PDFs: Typst wraps a placed 
 - **What a change does to the pages:** on every pull request, ci.yaml's `visual-diff` job builds the base
   branch and the PR, compares every PDF page by page, and lists the changed pages in the job summary,
   with pictures (old, new, changes in red) in the run's `page-diff` artifact. Locally:
-  `./kys diff <other checkout>/out` after `./build`.
+  `./workbook diff <other checkout>/out` after `./build`.
 - **The printed web addresses:** `.github/workflows/checks.yaml` fetches every one on the 1st of the month
-  (`./kys links`); a site that turns automated checks away, or answers only over http, is a warning.
+  (`./workbook links`); a site that turns automated checks away, or answers only over http, is a warning.
 - **The facts, yearly:** on September 1st the same workflow opens an issue listing every printed phone
-  number and web address as a checklist for a person to re-verify before the fall reprint (`./kys facts`).
+  number and web address as a checklist for a person to re-verify before the fall reprint (`./workbook facts`).
 - **The site:** knowyoursystems.org is a Synthetic Monitoring website check in homelab-configs
   (`tofu/monitoring/synthetics.tf`), with the other sites' "website down" alert.
 
 
 ## The home-print edition and the website
 
-    ./kys site                                    # the PDFs and the website, to ./site, for https://knowyoursystems.org/
-    ./kys site -site-url https://example.org/     # the same, for another address (used in the link-preview tags)
+    ./workbook site                                # the PDFs and the website, to ./site, for https://knowyoursystems.org/
+    ./workbook site -site-url https://example.org/ # the same, for another address (used in the link-preview tags)
 
 One more PDF is built for anyone to print on a desk printer. The website offers only this one:
 
@@ -133,7 +133,7 @@ The wording differences are marked in the page files: `#kit[…]` prints in the 
 supply list, the supply list's name on the Food page, and page names ("the Know your town page") where
 the booklet says "inside the front cover". The build fit-checks both home editions too.
 
-`./kys site` writes a static website to `./site` (`-to` names another directory): `index.html` (the landing page and downloads), `downloads/`
+`./workbook site` writes a static website to `./site` (`-to` names another directory): `index.html` (the landing page and downloads), `downloads/`
 and `assets/`. The site is only a place to get the PDFs. Nothing is filled in online: the workbook has to work when the
 power and the internet are out.
 `.github/workflows/pages.yaml` builds it on GitHub's runner and publishes it to https://knowyoursystems.org/
@@ -308,7 +308,7 @@ its spare room to one place with `#grow`, so it has no shares to check.)
     typst/stitch.typ   places finished pages into the proof and the home-print workbook
     typst/content.typ  what is being built, the page order and the shared text
     main.go            the generator: runs Typst and Ghostscript, checks fit and toner
-    serve.go           kys serve: the site on this computer, rebuilt on save
+    serve.go           workbook serve: the site on this computer, rebuilt on save
     shared.go          reads the shared text for the website
     site.go            the website writer
     checks.go          the visual diff, the link check and the facts checklist
@@ -318,7 +318,7 @@ its spare room to one place with `#grow`, so it has no shares to check.)
     assets/*.png       the illustrations
     assets/groundhog-cover-cmyk.jpg  the cover drawing as black toner alone, for the cover the team prints from
     art/               the source illustration and prep_art.py, which makes the pictures in assets/
-    Dockerfile         the one image everything is built with; ./kys runs it, ./image-tag names it
+    Dockerfile         the one image everything is built with; ./workbook runs it, ./image-tag names it
     AGENTS.md          what an AI coding assistant, or a new contributor, should know before changing anything
 
 The cover illustration is from a photograph by James McGuire. To swap it, replace

@@ -1,7 +1,7 @@
-# The one image the workbook is built with: the generator (kys), Typst (sets
+# The one image the workbook is built with: the generator, Typst (sets
 # the pages) and Ghostscript (measures the toner each side takes, and draws
 # the pages for the visual diff). It is published as ghcr.io/sadbox/know-your-systems
-# (.github/workflows/image.yaml), and ./kys runs it on a checkout: the pages,
+# (.github/workflows/image.yaml), and ./workbook runs it on a checkout: the pages,
 # fonts and artwork are read from the checkout, never from the image.
 #
 #   docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/sadbox/know-your-systems site
@@ -11,7 +11,7 @@ FROM golang:1.27.4@sha256:5f1b98fa02fe396ebce2a0227a0e08309e11792915b9dd2e1f7105
 WORKDIR /src
 COPY go.mod ./
 COPY *.go ./
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /kys .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /workbook .
 
 FROM build AS test
 # The tests read the pages and the website's templates themselves.
@@ -36,13 +36,13 @@ RUN apt-get update \
  && apt-get install --yes --no-install-recommends ghostscript ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=typst /bin/typst /usr/local/bin/typst
-COPY --from=build /kys /usr/local/bin/kys
+COPY --from=build /workbook /usr/local/bin/workbook
 LABEL org.opencontainers.image.source="https://github.com/sadbox/know-your-systems" \
-      org.opencontainers.image.description="Builds the Know Your Systems workbook: the kys generator with Typst and Ghostscript"
+      org.opencontainers.image.description="Builds the Know Your Systems workbook: the generator with Typst and Ghostscript"
 # The checkout is mounted at /work and the PDFs and site are written back
-# into it, so ./kys runs the container as the checkout's owner (--user).
+# into it, so ./workbook runs the container as the checkout's owner (--user).
 # Typst and Ghostscript get a writable home whoever that is.
 ENV HOME=/tmp
 USER 65532:65532
 WORKDIR /work
-ENTRYPOINT ["/usr/local/bin/kys"]
+ENTRYPOINT ["/usr/local/bin/workbook"]
