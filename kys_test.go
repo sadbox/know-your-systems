@@ -42,7 +42,6 @@ func TestSiteLaysOutSharedText(t *testing.T) {
 		"stars":     func(s string) template.HTML { return stars(s, "March 2027") },
 		"pageno":    func(name string) (int, error) { return pageNumber(order, name) },
 		"kit":       kitCardOf,
-		"ccbysa":    func() bool { return true },
 		"commitURL": func(string) bool { return false },
 	}).ParseGlob(filepath.Join("templates", "*.html"))
 	if err != nil {
@@ -76,52 +75,60 @@ func TestSiteLaysOutSharedText(t *testing.T) {
 	}
 }
 
-// The invitation to change the workbook, and every link to its source, wait for the license.
-func TestSiteOffersBookletsAndHoldsBackEditing(t *testing.T) {
-	render := func(name string, licensed bool) string {
+// Both pages carry the license notice and invite changes; the source and AGENTS.md are linked from
+// the print kit only.
+func TestSiteOffersBookletsAndEditing(t *testing.T) {
+	tpl, err := template.New("site").Funcs(template.FuncMap{
+		"stars":     func(s string) template.HTML { return stars(s, "March 2027") },
+		"pageno":    func(string) (int, error) { return 1, nil },
+		"kit":       kitCardOf,
+		"commitURL": func(string) bool { return false },
+	}).ParseGlob(filepath.Join("templates", "*.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared := map[string]any{}
+	for _, k := range []string{"intro", "three-questions", "how-to-use", "contents", "vermont-numbers", "vt-alert", "credit"} {
+		shared[k] = map[string]any{"text": "x", "title": "x"}
+	}
+	shared["share-alike"] = map[string]any{"text": "*Share it.* Share alike."}
+	data := siteData{Shared: shared, Kit: map[string]download{"proof": {}, "cover": {}, "interior": {}, "laminated": {}}, KitPath: kitPath, Repo: repoURL, RepoName: "github.com/sadbox/know-your-systems"}
+	render := func(name string) string {
 		t.Helper()
-		tpl, err := template.New("site").Funcs(template.FuncMap{
-			"stars":     func(s string) template.HTML { return stars(s, "March 2027") },
-			"pageno":    func(string) (int, error) { return 1, nil },
-			"kit":       kitCardOf,
-			"ccbysa":    func() bool { return licensed },
-			"commitURL": func(string) bool { return false },
-		}).ParseGlob(filepath.Join("templates", "*.html"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		shared := map[string]any{}
-		for _, k := range []string{"intro", "three-questions", "how-to-use", "contents", "vermont-numbers", "vt-alert", "credit", "share-alike"} {
-			shared[k] = map[string]any{"text": "x", "title": "x"}
-		}
 		var buf bytes.Buffer
-		data := siteData{Shared: shared, Kit: map[string]download{"proof": {}, "cover": {}, "interior": {}, "laminated": {}}, KitPath: kitPath, Repo: repoURL, RepoName: "github.com/sadbox/know-your-systems"}
 		if err := tpl.ExecuteTemplate(&buf, name, data); err != nil {
 			t.Fatal(err)
 		}
 		return buf.String()
 	}
-	for _, licensed := range []bool{false, true} {
-		index, kit := render("site-index", licensed), render("site-kit", licensed)
-		for _, want := range []string{`href="#make">Print booklets for your town</a>`, `<a class="btn" href="print-kit/">Open the print kit</a>`} {
-			if !strings.Contains(index, want) {
-				t.Errorf("licensed=%v: the landing page lacks %s", licensed, want)
+	for _, c := range []struct {
+		page, html string
+		want       []string
+	}{
+		{"landing page", render("site-index"), []string{
+			`href="#make">Print booklets for your town</a>`,
+			`<a class="btn" href="print-kit/">Open the print kit</a>`,
+			`<a href="print-kit/#edit">Make your own edition</a>`,
+			`<b>Share it.</b> Share alike.`,
+		}},
+		{"print kit", render("site-kit"), []string{
+			`<a href="#edit">Make your own edition</a>`,
+			`<section class="block" id="edit">`,
+			`<b>Share it.</b> Share alike.`,
+			`<a href="` + repoURL + `">github.com/sadbox/know-your-systems</a>`,
+			`<a href="` + repoURL + `/blob/main/AGENTS.md">`,
+			`<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>`,
+			`<a href="` + repoURL + `/blob/main/LICENSE">MIT license</a>`,
+		}},
+	} {
+		for _, want := range c.want {
+			if !strings.Contains(c.html, want) {
+				t.Errorf("the %s lacks %s", c.page, want)
 			}
 		}
-		// Held back on both pages; the source and AGENTS.md are linked from the print kit only.
-		for _, c := range []struct{ page, html, held string }{
-			{"landing page", index, "Make your own edition"},
-			{"print kit", kit, "Make your own edition"},
-			{"print kit", kit, "github.com"},
-			{"print kit", kit, "AGENTS.md"},
-		} {
-			if got := strings.Contains(c.html, c.held); got != licensed {
-				t.Errorf("licensed=%v: the %s has %q: %v, want %v", licensed, c.page, c.held, got, licensed)
-			}
-		}
-		if strings.Contains(index, "github.com") {
-			t.Errorf("licensed=%v: the landing page links to the source; that belongs on the print kit page", licensed)
-		}
+	}
+	if strings.Contains(render("site-index"), "github.com") {
+		t.Error("the landing page links to the source; that belongs on the print kit page")
 	}
 }
 

@@ -65,7 +65,6 @@ func (b *builder) writeSite(dir, siteURL, commit string, sides map[string]int) e
 		"stars":  func(s string) template.HTML { return stars(s, b.edition) },
 		"pageno": func(name string) (int, error) { return pageNumber(order, name) },
 		"kit":    kitCardOf,
-		"ccbysa": func() bool { return b.ccBySA },
 		// commitURL: the commit can be linked on GitHub (a clean commit, not "abc1234-dirty").
 		"commitURL": func(c string) bool { return c != "" && !strings.HasSuffix(c, "-dirty") },
 	}
