@@ -76,7 +76,7 @@ func TestSiteLaysOutSharedText(t *testing.T) {
 }
 
 // Both pages carry the license notice and invite changes; the source and AGENTS.md are linked from
-// the print kit only.
+// the print kit only. The landing page says who the information is from and what Claude did.
 func TestSiteOffersBookletsAndEditing(t *testing.T) {
 	tpl, err := template.New("site").Funcs(template.FuncMap{
 		"stars":     func(s string) template.HTML { return stars(s, "March 2027") },
@@ -110,6 +110,9 @@ func TestSiteOffersBookletsAndEditing(t *testing.T) {
 			`<a class="btn" href="print-kit/">Open the print kit</a>`,
 			`<a href="print-kit/#edit">Make your own edition</a>`,
 			`<b>Share it.</b> Share alike.`,
+			`<section class="wrap block" id="who">`,
+			`all come from people`,
+			`Claude, an AI assistant, helped us with the design of the booklet.`,
 		}},
 		{"print kit", render("site-kit"), []string{
 			`<a href="#edit">Make your own edition</a>`,
