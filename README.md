@@ -337,11 +337,13 @@ their authors under
 
 - credit the authors, as the back cover's credit does;
 - name the license and link to it, and say so if you changed anything;
-- share your version under the same license, so the next town can do what you did.
+- put the same license on your version if you hand it on, so the next town can do what you did.
+  (A version you keep to yourself owes nobody anything.)
 
 **The generator: MIT.** The Go code, the Typst code in `typst/`, the scripts, the Dockerfiles, the
 workflows, and the website's stylesheet and template markup are MIT-licensed (`LICENSE`). Use them for
-anything, including a document that has nothing to do with this one. Keep the copyright notice.
+anything, including a document that has nothing to do with this one. Keep the `LICENSE` file (the
+copyright notice and the permission notice) with any copy you pass on.
 
 Why two: Creative Commons licenses are written for words and pictures and are not meant for software,
 and MIT is a software license that says nothing about sharing a booklet alike. In practice:

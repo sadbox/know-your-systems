@@ -132,6 +132,17 @@ func TestSiteOffersBookletsAndEditing(t *testing.T) {
 	}
 }
 
+func TestCommitURL(t *testing.T) {
+	for c, want := range map[string]bool{
+		"8be63a8": true, "8be63a8f0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f": true,
+		"": false, "unknown": false, "8be63a8-dirty": false, "v1.0-3-g8be63a8": false, "8be63": false,
+	} {
+		if got := commitURL(c); got != want {
+			t.Errorf("commitURL(%q) = %v, want %v", c, got, want)
+		}
+	}
+}
+
 func TestPrintedText(t *testing.T) {
 	for _, c := range []struct{ file, line, want string }{
 		{"pages/water.typ", `#import "/typst/kit.typ": *`, ""},
