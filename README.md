@@ -343,7 +343,7 @@ their authors under
 **The generator: MIT.** The Go code, the Typst code in `typst/`, the scripts, the Dockerfiles, the
 workflows, and the website's stylesheet and template markup are MIT-licensed (`LICENSE`). Use them for
 anything, including a document that has nothing to do with this one. Keep the `LICENSE` file (the
-copyright notice and the permission notice) with any copy you pass on.
+copyright notice and the permission notice) with every copy, of all of it or a substantial part.
 
 Why two: Creative Commons licenses are written for words and pictures and are not meant for software,
 and MIT is a software license that says nothing about sharing a booklet alike. In practice:
