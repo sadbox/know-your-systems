@@ -72,10 +72,10 @@ or run `./workbook diff` against a build of `main`. A build that passes can stil
 
 ## Things to leave alone unless asked
 
-- The licenses: the workbook and the supply list are CC BY-SA 4.0 (`LICENSE-CC-BY-SA`) and the
-  generator is MIT (`LICENSE`); the README's License section says which file is which. Every author
-  and organization agreed to the license notice and the credit (`[share-alike]` and `[credit]` in
-  `shared/text.toml`). Do not change either, or the license files.
+- The licenses: the workbook, the supply list and the website's content (its words and pictures) are
+  CC BY-SA 4.0 (`LICENSE-CC-BY-SA`) and the code is MIT (`LICENSE`); the README's License section says
+  which file is which. Every author and organization agreed to the license notice and the credit
+  (`[share-alike]` and `[credit]` in `shared/text.toml`). Do not change either, or the license files.
 - Dependencies: the Go program uses the standard library only.
 - Fonts and artwork: only the files in `assets/`. A new binary file has to be declared in
   `.gitattributes`.

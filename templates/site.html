@@ -35,6 +35,8 @@
   <div class="wrap">
     <p><b>This is our best advice, not a rulebook.</b> You know your house, your family and your needs best.</p>
     <p class="fine">{{stars (index .Shared "credit").text}}</p>
+    {{/* The website's own content has the workbook's license; only the code is MIT (the README's License section). */}}
+    <p class="fine">The words and pictures on this website are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, the same license as the workbook.</p>
   </div>
   <div class="bar"><span>Know your systems</span><span>Practical advice from local emergency managers</span></div>
 </footer>
@@ -243,7 +245,7 @@
       {{template "kit-card" (kit "Workbook and supply list, letter size" .Workbook "pages" "<p>Every booklet page enlarged onto its own letter page, worded for loose sheets, then the supply list worded for pencil on plain paper.</p>")}}
     </div>
   </section>
-  {{/* How to change the workbook, and the two licenses: CC BY-SA 4.0 for the workbook, MIT for the generator. */}}
+  {{/* How to change the workbook, and the two licenses: CC BY-SA 4.0 for the workbook, the supply list and the website's content, MIT for the code. */}}
   <section class="block" id="edit">
     <h2>Make your own edition</h2>
     <p class="lede">Change the wording for your town, or help us fix ours. Every page is a plain text file of words. The design lives somewhere else, so you can change what a page says without touching how it looks.</p>
@@ -260,7 +262,7 @@
       <dt>With an AI assistant</dt>
       <dd>The repository has an <a href="{{.Repo}}/blob/main/AGENTS.md"><code>AGENTS.md</code></a>, which tells a coding assistant how the pages are written and how to check its work. Ask it for the change in plain words.</dd>
       <dt>The two licenses</dt>
-      <dd>The workbook and the supply list (their words, the cover illustration and the PDFs) are under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Copy, print and change them for any purpose. When you hand your version on, credit us, say so if you changed anything, and put the same license on it. The program that builds the pages is under the <a href="{{.Repo}}/blob/main/LICENSE">MIT license</a>: use it for anything, and keep its license file with every copy, of all of it or a substantial part. The <a href="{{.Repo}}#license">README</a> has the detail.</dd>
+      <dd>The workbook, the supply list and this website (their words and pictures, and the PDFs) are under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Copy, print and change them for any purpose. When you hand your version on, credit us, say so if you changed anything, and put the same license on it. Only the code is under the <a href="{{.Repo}}/blob/main/LICENSE">MIT license</a>: the program that builds the pages, and this website’s stylesheet and markup. Use it for anything, and keep its license file with every copy, of all of it or a substantial part. The <a href="{{.Repo}}#license">README</a> has the detail.</dd>
     </dl>
   </section>
 </main>

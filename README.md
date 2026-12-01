@@ -327,11 +327,13 @@ The cover illustration is from a photograph by James McGuire. To swap it, replac
 
 ## License
 
-There are two things in this repository, and each has its own license.
+There are two kinds of thing in this repository, what people read and the code that produces it, and
+each has its own license.
 
-**The workbook and the supply list: CC BY-SA 4.0.** Their wording (`pages/` and `shared/`), the cover
-illustration and its source photograph (`assets/`, `art/`) and the PDFs built from them are licensed by
-their authors under
+**The workbook, the supply list and the website's content: CC BY-SA 4.0.** Their wording (`pages/`,
+`shared/` and the words of the website's two pages in `templates/site.html`), the cover illustration
+and its source photograph (`assets/`, `art/`) and the PDFs built from them are licensed by their
+authors under
 [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/)
 (`LICENSE-CC-BY-SA`). You may copy, print, hand out and change them, for any purpose, as long as you:
 
@@ -340,17 +342,19 @@ their authors under
 - put the same license on your version if you hand it on, so the next town can do what you did.
   (A version you keep to yourself owes nobody anything.)
 
-**The generator: MIT.** The Go code, the Typst code in `typst/`, the scripts, the Dockerfiles, the
-workflows, and the website's stylesheet and template markup are MIT-licensed (`LICENSE`). Use them for
-anything, including a document that has nothing to do with this one. Keep the `LICENSE` file (the
+**The code: MIT.** The Go code, the Typst code in `typst/`, the scripts, the Dockerfiles, the
+workflows, and the website's stylesheet and the markup of its template (the tags and the template
+logic, not the words between them) are MIT-licensed (`LICENSE`). Use them for anything, including a
+document that has nothing to do with this one. Keep the `LICENSE` file (the
 copyright notice and the permission notice) with every copy, of all of it or a substantial part.
 
 Why two: Creative Commons licenses are written for words and pictures and are not meant for software,
 and MIT is a software license that says nothing about sharing a booklet alike. In practice:
 
-- An edition for your town, with your wording, built with this generator: the booklet stays CC BY-SA 4.0.
-  Keep our credit, add yours, and keep the license line on the back cover and the supply list.
-- The generator alone, for a different document with none of our wording or artwork: only MIT applies,
+- An edition for your town, with your wording, built with this code: the booklet stays CC BY-SA 4.0.
+  Keep our credit, add yours, and keep the license line on the back cover and the supply list. A
+  website for it that keeps our pages' words stays CC BY-SA 4.0 too: keep the license line in its footer.
+- The code alone, for a different document with none of our wording or artwork: only MIT applies,
   and your document is yours to license.
 
 This is a summary. The two license files are what count. The fonts in `assets/fonts/` carry their own

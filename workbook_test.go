@@ -76,7 +76,8 @@ func TestSiteLaysOutSharedText(t *testing.T) {
 }
 
 // Both pages carry the license notice and invite changes; the source and AGENTS.md are linked from
-// the print kit only. The landing page says who the information is from and what Claude did.
+// the print kit only. The landing page says who the information is from and what Claude did. Both
+// pages' footers say the website's own content has the workbook's license.
 func TestSiteOffersBookletsAndEditing(t *testing.T) {
 	tpl, err := template.New("site").Funcs(template.FuncMap{
 		"stars":     func(s string) template.HTML { return stars(s, "March 2027") },
@@ -113,6 +114,7 @@ func TestSiteOffersBookletsAndEditing(t *testing.T) {
 			`<section class="wrap block" id="who">`,
 			`all come from people`,
 			`Claude, an AI assistant, helped us with the design of the booklet.`,
+			`The words and pictures on this website are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>`,
 		}},
 		{"print kit", render("site-kit"), []string{
 			`<a href="#edit">Make your own edition</a>`,
@@ -122,6 +124,9 @@ func TestSiteOffersBookletsAndEditing(t *testing.T) {
 			`<a href="` + repoURL + `/blob/main/AGENTS.md">`,
 			`<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>`,
 			`<a href="` + repoURL + `/blob/main/LICENSE">MIT license</a>`,
+			`The words and pictures on this website are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>`,
+			`The workbook, the supply list and this website (their words and pictures, and the PDFs) are under`,
+			`Only the code is under the`,
 		}},
 	} {
 		for _, want := range c.want {
