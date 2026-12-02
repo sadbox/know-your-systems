@@ -20,12 +20,6 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 3
-    groups:
-      typst:
-        patterns: ["*typst*"]
-      docker:
-        patterns: ["*"]
-        exclude-patterns: ["*typst*"]
 
   # No module dependencies today (standard library only); this keeps the go
   # line current and covers any that are added.
