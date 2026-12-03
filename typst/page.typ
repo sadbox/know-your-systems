@@ -39,16 +39,18 @@
   body
 }
 
-// What the guillotine takes off a booklet's open edge: the print kit says to cut no more than
-// 1/8 in.
-#let trim-allowance = .12in
+// What the guillotine takes off a booklet's open edge. Measured on the copies we make: 2/16 to
+// 3/16 in, so the middle of the two.
+#let trim-allowance = 2.5in / 16
 
 // One finished page.
 #let render(p) = {
   let sheet = p.kind == "sheet"
   // A booklet page keeps more margin at its open edge than at the fold, by what the trim takes
-  // (trim-allowance), so what is printed sits in the middle of the page that is left.
-  let fold = if p.id == "front-cover" { .39in } else { .4in }
+  // (trim-allowance), so what is printed sits in the middle of the page that is left: of the room
+  // beside the type (both margins together), the fold gets half of what the trim leaves.
+  let beside = if p.id == "front-cover" { .9in } else { .92in }
+  let fold = (beside - trim-allowance) / 2
   let sides = if p.left { (left: fold + trim-allowance, right: fold) } else { (left: fold, right: fold + trim-allowance) }
   let inset = if sheet { sheet-inset }
     else if p.id == "front-cover" { (top: .42in, bottom: .4in, ..sides) }

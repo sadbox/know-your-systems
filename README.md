@@ -162,10 +162,10 @@ The print kit page (`site-kit` in `templates/site.html`) is the full how-to; kee
 4. Stack the six interior sheets in the order they print (page 24 | 1 on the outside, 12 | 13 in the middle),
    fold them and nest them in the cover. Drape the folded booklet over the saddle of a saddle stapler
    ([Bostitch B440SB](https://bostitchoffice.com/booklet-stapler-black.html)) and put two staples through the fold, about 2 in from the top and bottom.
-5. Trim the open edge square on a guillotine cutter, fold against the back fence, taking off no more than
-   1/8 in: the inside sheets creep out past the cover there. Pages keep about 0.5 in of margin on that
-   edge, 0.12 in more than at the fold (`trim-allowance` in `typst/page.typ`), so the trim cuts nothing
-   printed and what is left of the page looks centered.
+5. Trim the open edge square on a guillotine cutter, fold against the back fence, taking off 1/8 to 3/16
+   in: the inside sheets creep out past the cover there. Pages keep 0.54 in of margin on that edge, 0.16
+   in more than at the fold (`trim-allowance` in `typst/page.typ`, the middle of that cut), so the trim
+   cuts nothing printed and what is left of the page looks centered.
 
 All content sits at least 0.3 in from the sheet edges, so an ordinary office printer will not clip it.
 
