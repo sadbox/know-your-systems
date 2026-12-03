@@ -1,6 +1,8 @@
 // The two-week supply list. Each block is one section of the list: its heading (== Food), then one
 // line per item. Words in _italics_ at the end of a line say how long the item keeps. A bare length
-// of time reads as how much to have ("soup, 2 to 5 years"), so say what it is: _keep 2 to 5 years_.
+// of time reads as how much to have ("soup, 2 to 5 years"), so each one starts with what it is:
+// _keeps 2 to 5 years_. "keeps" is a label, the same after one item or several: a bare "keep" on a
+// line of its own reads as an instruction.
 // To add an item, add a line. The sheets are laid out in pages/supply-*.typ, which name these blocks.
 
 #let water = [
@@ -14,11 +16,11 @@
 
 #let food = [
 == Food
-- Canned meat, fish, beans, vegetables and soup _keep 2 to 5 years_
-- Canned fruit and tomatoes _keep 12 to 18 months_
-- Pasta and white rice _keep about 2 years_
-- Dried beans, oatmeal, cereal _keep about 1 year_
-- Peanut butter, nuts, crackers _keep 6 to 12 months_
+- Canned meat, fish, beans, vegetables and soup _keeps 2 to 5 years_
+- Canned fruit and tomatoes _keeps 12 to 18 months_
+- Pasta and white rice _keeps about 2 years_
+- Dried beans, oatmeal, cereal _keeps about 1 year_
+- Peanut butter, nuts, crackers _keeps 6 to 12 months_
 - Energy bars, dried fruit, jerky _date on the pack_
 - Shelf-stable or powdered milk _date on the pack_
 - Home-canned food _keeps 1 year_
@@ -81,7 +83,7 @@
 #let light = [
 == Light and power
 - Flashlights, headlamps, solar lights: one for each person
-- Extra AA, AAA, D and 9-volt batteries _keep up to 10 years; go by the date on the pack_
+- Extra AA, AAA, D and 9-volt batteries _keeps up to 10 years; go by the date on the pack_
 - Battery or hand-crank radio
 - Power bank and phone cords _top up every few months_
 - Candles in safe holders, lighters, matches in a waterproof box
