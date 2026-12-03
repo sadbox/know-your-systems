@@ -39,8 +39,9 @@
   body
 }
 
-// What the guillotine takes off a booklet's open edge. Measured on the copies we make: 2/16 to
-// 3/16 in, so the middle of the two.
+// How much the cutter takes off a booklet's open edge. It is an estimate, and the one number to
+// change for another cutter, another paper or a thicker booklet: measure a few trimmed copies and
+// put the middle here. Ours lose 2/16 to 3/16 in. The margins are worked out from it (render).
 #let trim-allowance = 2.5in / 16
 
 // One finished page.
@@ -51,6 +52,7 @@
   // beside the type (both margins together), the fold gets half of what the trim leaves.
   let beside = if p.id == "front-cover" { .9in } else { .92in }
   let fold = (beside - trim-allowance) / 2
+  assert(sheet or (trim-allowance >= 0in and fold >= .3in), message: "typst/page.typ: trim-allowance is " + str(calc.round(trim-allowance / 1in, digits: 3)) + " in, which leaves " + str(calc.round(fold / 1in, digits: 3)) + " in of margin at the fold of " + p.id + "; it has to leave 0.3 in or more, and cannot be less than nothing")
   let sides = if p.left { (left: fold + trim-allowance, right: fold) } else { (left: fold, right: fold + trim-allowance) }
   let inset = if sheet { sheet-inset }
     else if p.id == "front-cover" { (top: .42in, bottom: .4in, ..sides) }
