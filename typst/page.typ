@@ -49,11 +49,13 @@
   let sheet = p.kind == "sheet"
   // A booklet page keeps more margin at its open edge than at the fold, by what the trim takes
   // (trim-allowance), so what is printed sits in the middle of the page that is left: of the room
-  // beside the type (both margins together), the fold gets half of what the trim leaves.
+  // beside the type (both margins together), the fold gets half of what the trim leaves. The
+  // home-print pages are never trimmed, so theirs is shared evenly.
   let beside = if p.id == "front-cover" { .9in } else { .92in }
-  let fold = (beside - trim-allowance) / 2
+  let trim = if home { 0in } else { trim-allowance }
+  let fold = (beside - trim) / 2
   assert(sheet or (trim-allowance >= 0in and fold >= .3in), message: "typst/page.typ: trim-allowance is " + str(calc.round(trim-allowance / 1in, digits: 3)) + " in, which leaves " + str(calc.round(fold / 1in, digits: 3)) + " in of margin at the fold of " + p.id + "; it has to leave 0.3 in or more, and cannot be less than nothing")
-  let sides = if p.left { (left: fold + trim-allowance, right: fold) } else { (left: fold, right: fold + trim-allowance) }
+  let sides = if p.left { (left: fold + trim, right: fold) } else { (left: fold, right: fold + trim) }
   let inset = if sheet { sheet-inset }
     else if p.id == "front-cover" { (top: .42in, bottom: .4in, ..sides) }
     else { (top: .4in, bottom: .3in, ..sides) }

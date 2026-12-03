@@ -290,7 +290,8 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
   takes off the booklet's open edge. Each page keeps that much more margin at the open edge than at the
   fold, so the type sits centered on the page the cut leaves. Measure a few trimmed copies and change
   it for another cutter, another paper or a thicker booklet. Nothing reflows; the build stops if it
-  would leave under 0.3 in at the fold.
+  would leave under 0.3 in at the fold. The home-print edition is never trimmed, so its pages stay
+  centered.
 
 A mistake in a page file stops the build with the file, the line and what is wrong. The build measures
 every page and **fails if anything is too tall for its page or a row runs off the side**, naming the page.
