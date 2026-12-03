@@ -163,8 +163,9 @@ The print kit page (`site-kit` in `templates/site.html`) is the full how-to; kee
    fold them and nest them in the cover. Drape the folded booklet over the saddle of a saddle stapler
    ([Bostitch B440SB](https://bostitchoffice.com/booklet-stapler-black.html)) and put two staples through the fold, about 2 in from the top and bottom.
 5. Trim the open edge square on a guillotine cutter, fold against the back fence, taking off no more than
-   1/8 in: the inside sheets creep out past the cover there. Pages keep 0.42 in of margin on that edge,
-   so the trim cuts nothing printed.
+   1/8 in: the inside sheets creep out past the cover there. Pages keep about 0.5 in of margin on that
+   edge, 0.08 in more than at the fold (`trim-allowance` in `typst/page.typ`), so the trim cuts nothing
+   printed and what is left of the page looks centered.
 
 All content sits at least 0.3 in from the sheet edges, so an ordinary office printer will not clip it.
 

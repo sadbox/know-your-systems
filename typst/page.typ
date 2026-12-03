@@ -39,13 +39,20 @@
   body
 }
 
+// What the guillotine takes off a booklet's open edge, near enough: the print kit says to cut no
+// more than 1/8 in, and a square cut takes less from the cover than from the middle sheets.
+#let trim-allowance = .08in
+
 // One finished page.
 #let render(p) = {
   let sheet = p.kind == "sheet"
+  // A booklet page keeps more margin at its open edge than at the fold, by what the trim takes
+  // (trim-allowance), so what is printed sits in the middle of the page that is left.
+  let fold = if p.id == "front-cover" { .41in } else { .42in }
+  let sides = if p.left { (left: fold + trim-allowance, right: fold) } else { (left: fold, right: fold + trim-allowance) }
   let inset = if sheet { sheet-inset }
-    else if p.id == "front-cover" { (top: .42in, bottom: .4in, x: .45in) }
-    else if p.left { (top: .4in, bottom: .3in, left: .42in, right: .5in) }
-    else { (top: .4in, bottom: .3in, left: .5in, right: .42in) }
+    else if p.id == "front-cover" { (top: .42in, bottom: .4in, ..sides) }
+    else { (top: .4in, bottom: .3in, ..sides) }
   page-number.update(p.num)     // #title prints it
   block(width: if sheet { 8.5in } else { 5.5in }, height: if sheet { 11in } else { 8.5in }, clip: not sheet, breakable: false, spacing: 0pt, inset: inset, {
     set text(font: body-font, size: body-size(p), fill: c.ink, top-edge: .8em, bottom-edge: -.2em, hyphenate: false, fallback: false, lang: "en")
