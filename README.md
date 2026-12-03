@@ -164,8 +164,8 @@ The print kit page (`site-kit` in `templates/site.html`) is the full how-to; kee
    ([Bostitch B440SB](https://bostitchoffice.com/booklet-stapler-black.html)) and put two staples through the fold, about 2 in from the top and bottom.
 5. Trim the open edge square on a guillotine cutter, fold against the back fence: the inside sheets
    creep out past the cover there. The pages allow for the cut: each keeps more margin at the open edge
-   than at the fold (`trim-allowance` in `typst/page.typ`), so the trim cuts nothing printed and what is
-   left of the page looks centered.
+   than at the fold (`trim-allowance` in `typst/page.typ`). Take off enough that the two margins match,
+   and the page that is left looks centered.
 
 All content sits at least 0.3 in from the sheet edges, so an ordinary office printer will not clip it.
 
