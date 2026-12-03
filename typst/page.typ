@@ -39,13 +39,26 @@
   body
 }
 
+// How much the cutter takes off a booklet's open edge. It is an estimate, and the one number to
+// change for another cutter, another paper or a thicker booklet: measure a few trimmed copies and
+// put the middle here. Ours lose 2/16 to 3/16 in. The margins are worked out from it (render).
+#let trim-allowance = 2.5in / 16
+
 // One finished page.
 #let render(p) = {
   let sheet = p.kind == "sheet"
+  // A booklet page keeps more margin at its open edge than at the fold, by what the trim takes
+  // (trim-allowance), so what is printed sits in the middle of the page that is left: of the room
+  // beside the type (both margins together), the fold gets half of what the trim leaves. The
+  // home-print pages are never trimmed, so theirs is shared evenly.
+  let beside = if p.id == "front-cover" { .9in } else { .92in }
+  let trim = if home { 0in } else { trim-allowance }
+  let fold = (beside - trim) / 2
+  assert(sheet or (trim-allowance >= 0in and fold >= .3in), message: "typst/page.typ: trim-allowance is " + str(calc.round(trim-allowance / 1in, digits: 3)) + " in, which leaves " + str(calc.round(fold / 1in, digits: 3)) + " in of margin at the fold of " + p.id + "; it has to leave 0.3 in or more, and cannot be less than nothing")
+  let sides = if p.left { (left: fold + trim, right: fold) } else { (left: fold, right: fold + trim) }
   let inset = if sheet { sheet-inset }
-    else if p.id == "front-cover" { (top: .42in, bottom: .4in, x: .45in) }
-    else if p.left { (top: .4in, bottom: .3in, left: .42in, right: .5in) }
-    else { (top: .4in, bottom: .3in, left: .5in, right: .42in) }
+    else if p.id == "front-cover" { (top: .42in, bottom: .4in, ..sides) }
+    else { (top: .4in, bottom: .3in, ..sides) }
   page-number.update(p.num)     // #title prints it
   block(width: if sheet { 8.5in } else { 5.5in }, height: if sheet { 11in } else { 8.5in }, clip: not sheet, breakable: false, spacing: 0pt, inset: inset, {
     set text(font: body-font, size: body-size(p), fill: c.ink, top-edge: .8em, bottom-edge: -.2em, hyphenate: false, fallback: false, lang: "en")
