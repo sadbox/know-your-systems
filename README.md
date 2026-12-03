@@ -162,10 +162,10 @@ The print kit page (`site-kit` in `templates/site.html`) is the full how-to; kee
 4. Stack the six interior sheets in the order they print (page 24 | 1 on the outside, 12 | 13 in the middle),
    fold them and nest them in the cover. Drape the folded booklet over the saddle of a saddle stapler
    ([Bostitch B440SB](https://bostitchoffice.com/booklet-stapler-black.html)) and put two staples through the fold, about 2 in from the top and bottom.
-5. Trim the open edge square on a guillotine cutter, fold against the back fence, taking off 1/8 to 3/16
-   in: the inside sheets creep out past the cover there. Pages keep 0.54 in of margin on that edge, 0.16
-   in more than at the fold (`trim-allowance` in `typst/page.typ`, the middle of that cut), so the trim
-   cuts nothing printed and what is left of the page looks centered.
+5. Trim the open edge square on a guillotine cutter, fold against the back fence: the inside sheets
+   creep out past the cover there. The pages allow for the cut: each keeps more margin at the open edge
+   than at the fold (`trim-allowance` in `typst/page.typ`), so the trim cuts nothing printed and what is
+   left of the page looks centered.
 
 All content sits at least 0.3 in from the sheet edges, so an ordinary office printer will not clip it.
 
@@ -287,12 +287,10 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
   written in `em` in `typst/kit.typ` scales with it; write-in rows, page numbers and page titles do not.
   Raise it and the build tells you which pages no longer fit.
 - The trim is one number too: `trim-allowance` in `typst/page.typ`, an estimate of how much your cutter
-  takes off the booklet's open edge (ours takes 2/16 to 3/16 in, so it is the middle of the two). Each
-  page keeps that much more margin at the open edge than at the fold, so the type sits centered on the
-  page the cut leaves. Measure a few trimmed copies and change it for another cutter, another paper or
-  a thicker booklet. Nothing reflows; the build stops if it would leave under 0.3 in at the fold. The
-  cut is also written out in two places, which do not read the setting: step 5 under Print above, and
-  the trim step on the print kit page (`templates/site.html`). Change them to match.
+  takes off the booklet's open edge. Each page keeps that much more margin at the open edge than at the
+  fold, so the type sits centered on the page the cut leaves. Measure a few trimmed copies and change
+  it for another cutter, another paper or a thicker booklet. Nothing reflows; the build stops if it
+  would leave under 0.3 in at the fold.
 
 A mistake in a page file stops the build with the file, the line and what is wrong. The build measures
 every page and **fails if anything is too tall for its page or a row runs off the side**, naming the page.
