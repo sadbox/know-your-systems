@@ -290,7 +290,9 @@ Colours, type sizes and spacing live in `typst/kit.typ` and nowhere else.
   takes off the booklet's open edge (ours takes 2/16 to 3/16 in, so it is the middle of the two). Each
   page keeps that much more margin at the open edge than at the fold, so the type sits centered on the
   page the cut leaves. Measure a few trimmed copies and change it for another cutter, another paper or
-  a thicker booklet. Nothing reflows; the build stops if it would leave under 0.3 in at the fold.
+  a thicker booklet. Nothing reflows; the build stops if it would leave under 0.3 in at the fold. The
+  cut is also written out in two places, which do not read the setting: step 5 under Print above, and
+  the trim step on the print kit page (`templates/site.html`). Change them to match.
 
 A mistake in a page file stops the build with the file, the line and what is wrong. The build measures
 every page and **fails if anything is too tall for its page or a row runs off the side**, naming the page.
