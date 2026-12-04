@@ -10,6 +10,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'docker/login-action@v4.8.0'
+    '.github/workflows/dep-review-look-again.yaml': []
     '.github/workflows/dep-review-trigger.yaml': []
     '.github/workflows/dep-review.yaml': []
     '.github/workflows/image.yaml':
