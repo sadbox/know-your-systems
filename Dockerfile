@@ -7,7 +7,7 @@
 #   docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/sadbox/know-your-systems site
 
 # Go: builds the generator. go.yml runs the Go checks in the `test` target.
-FROM golang:1.27.4@sha256:5f1b98fa02fe396ebce2a0227a0e08309e11792915b9dd2e1f71053d7e7e6666 AS build
+FROM golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS build
 WORKDIR /src
 COPY go.mod ./
 COPY *.go ./
