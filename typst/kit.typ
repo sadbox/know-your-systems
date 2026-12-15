@@ -306,12 +306,14 @@
 
 // ---------- page 1 ----------
 #let first-title(eyebrow, heading, art: "groundhog-spot") = part(below: .07in, blk(width: 100%, stroke: (bottom: 2pt + c.green),
-  grid(columns: (1fr, 1.17in), column-gutter: .1in, align: bottom,
+  grid(columns: (1fr, 1.12in), column-gutter: .1in, align: bottom,
     pad(bottom: .07in, {
       blk(below: .04in + .1in, bc(.86em, tracking: .16em, fill: c.orange, lh: 1, eyebrow))
       display(30pt, .92, fill: c.green, heading)
     }),
-    pad(top: -.12in, right: -.02in, bottom: .02in, picture(art, width: 100%)))))
+    // The picture stands above the page's top margin, by little enough that what shows of it stays
+    // .3 in from the edge of the sheet, where an office printer can still print.
+    pad(top: -.07in, right: -.02in, bottom: .02in, picture(art, width: 100%)))))
 
 // ---------- the cover ----------
 #let made-in(body) = blk(width: 100%, stroke: (top: 3pt + c.ink), inset: (top: .09in),
@@ -383,7 +385,9 @@
     blk(below: .05in + 6pt, bc(9pt, tracking: .16em, fill: c.orange, lh: 1, eyebrow))
     pad(bottom: .04in, display(30pt, .95, tracking: .012em, fill: c.green, heading))
   }
-  let chuck = pad(top: -.2in, picture(art, width: .92in))
+  // As on page 1 of the booklet, the woodchuck stands above the top margin, and what shows of it
+  // stays .3 in from the edge of the sheet.
+  let chuck = pad(top: -.1in, picture(art, width: .815in))
   // On a laminated sheet's front the heading starts clear of the grommet's flange, and the sheet
   // shows where the grommet goes. The home-print list has no grommet: no mark, and no room kept.
   let keep = if home { 0in } else { grommet.at + grommet.flange / 2 + grommet.clear - sheet-inset.x }

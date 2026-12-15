@@ -58,7 +58,7 @@
   let sides = if p.left { (left: fold + trim, right: fold) } else { (left: fold, right: fold + trim) }
   let inset = if sheet { sheet-inset }
     else if p.id == "front-cover" { (top: .42in, bottom: .4in, ..sides) }
-    else { (top: .4in, bottom: .3in, ..sides) }
+    else { (top: .35in, bottom: .35in, ..sides) }
   page-number.update(p.num)     // #title prints it
   block(width: if sheet { 8.5in } else { 5.5in }, height: if sheet { 11in } else { 8.5in }, clip: not sheet, breakable: false, spacing: 0pt, inset: inset, {
     set text(font: body-font, size: body-size(p), fill: c.ink, top-edge: .8em, bottom-edge: -.2em, hyphenate: false, fallback: false, lang: "en")
