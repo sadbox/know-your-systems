@@ -25,7 +25,7 @@ COPY templates ./templates
 # depends on.
 FROM ghcr.io/typst/typst:0.15.1@sha256:032e292249bcd378480cc7c142cfa324b63ef8aadeb88d7e7230320c4c9c422f AS typst
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 # gs (the toner report, the black-only check on the cover, and the pictures
 # for the visual diff) and CA certificates (the link check), at whatever
 # version Debian has when the image is built. Neither moves type on a page,
