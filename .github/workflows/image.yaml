@@ -138,7 +138,7 @@ jobs:
       # A re-run of an old publish must not move :latest back.
       - name: Is this commit as new as :latest's?
         id: newer
-        uses: sadbox/ci/newer-than-latest@v0.8.1
+        uses: sadbox/ci/newer-than-latest@v0.8.2
         with:
           image: ghcr.io/sadbox/know-your-systems
 
