@@ -19,7 +19,7 @@ jobs:
   # gofmt, go vet, go test -race, golangci-lint and govulncheck inside the
   # Dockerfile's `test` target (its Go), on amd64 and arm64.
   go:
-    uses: sadbox/ci/.github/workflows/go.yml@7b788dd697e1f5b2ac582cd9e866e9be9eefc098 # v0.8.1
+    uses: sadbox/ci/.github/workflows/go.yml@e8f0b868163bc4b3291452f5221a68d29b5c5e5f # v0.8.2
     permissions:
       contents: read
 
